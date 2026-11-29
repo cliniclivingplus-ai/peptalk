@@ -77,9 +77,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Perform Deep RAG Search across internal Knowledge Base, Protocols, Classroom Lessons, and Supplement Vault
-    const relevantDocs: RAGDocument[] = searchInternalKnowledge(message, 8);
-    const relevantSupplements: RAGDocument[] = searchSupplementVault(message, 5);
+    // 2. Perform Deep RAG Search across internal Knowledge Base, Protocols, Classroom Lessons, GLP-1 Clinical Library, and Supplement Vault
+    const recentUserContext = Array.isArray(history)
+      ? history
+          .filter((h: any) => h && h.role === 'user' && typeof h.content === 'string')
+          .slice(-2)
+          .map((h: any) => h.content)
+          .join(' ')
+      : '';
+
+    const relevantDocs: RAGDocument[] = searchInternalKnowledge(message, 10, recentUserContext);
+    const relevantSupplements: RAGDocument[] = searchSupplementVault(
+      recentUserContext ? `${message} ${recentUserContext}` : message,
+      5
+    );
 
     const internalContext = relevantDocs.length > 0
       ? relevantDocs
@@ -145,6 +156,14 @@ Carefully analyze the user's specific prompt, clinical question, and intent befo
      * **Where to Find It in PepTalk:** Guide the practitioner to click the **Classroom** tab in the left sidebar and select the corresponding course and lesson.
      * **What It Covers:** A clear, concise overview of what is taught in that class (the core topics, dosing concepts, reconstitution calculations, or safety protocols discussed).
      * **Key Clinical Takeaways:** Deliver the essential clinical dosing pearls or key rules taught in that lesson so they get immediate clinical answers right away.
+
+6. IF ASKING ABOUT GLP / GLP-1 / INCRETIN THERAPY (e.g. GLP-1, Semaglutide, Ozempic, Wegovy, Rybelsus, Tirzepatide, Mounjaro, Zepbound, Retatrutide, Liraglutide, Cagrilintide, food noise, weight-loss medications, titration, side effects, muscle preservation, or stopping GLP-1s):
+   - You MUST actively synthesize and take into consideration **BOTH** PepTalk's internal peptide monographs/protocols **AND** the retrieved **GLP-1 CLINICAL LIBRARY** book chapters (from Dr. Rocio Salas-Whalen's *Weightless*, Dr. Alexandra Sowa's *The Ozempic Revolution*, Drs. Reeves & Elliott's *Weight-Loss Medications For Dummies*, Dr. David Kessler's *Diet, Drugs, and Dopamine*, and Mayo Clinic's *Weight-Loss Medications Edition*).
+   - Incorporate concrete physician-grade guidance from those GLP-1 sources whenever relevant to the user's question:
+     * **Pharmacology & Neurobiology:** Incretin signaling (GLP-1 / GIP / glucagon), delayed gastric emptying, hypothalamic satiety, mesolimbic dopamine ("food noise" & cue-induced craving reduction), and visceral ("toxic") fat reduction.
+     * **Lean Mass & Nutrition Rules:** Prioritizing **100+ g/day protein** distributed at **~25–30 g per meal** (eating protein first), structured progressive resistance training (avoiding excessive catabolic hard cardio under deep caloric deficit), hydration/electrolytes, and intact viscous fiber.
+     * **Titration, Side-Effect Troubleshooting & Safety:** Slow individualized dose escalation ("lowest effective dose"), actionable management for nausea, constipation, reflux, sulfur burps, fatigue, and telogen effluvium, baseline & follow-up lab/DEXA monitoring, perioperative anesthesia hold guidance, fertility/pregnancy washout rules, and absolute contraindications (personal/family history of medullary thyroid carcinoma or MEN2, acute pancreatitis).
+     * **Long-Term Maintenance & Tapering:** Strategies for transitioning to maintenance, micro-adjusting, or tapering while preserving metabolic habits to prevent weight cycling/regain.
 
 === RIGOROUS CLINICAL DATA & FORMATTING MANDATES ===
 - Ground your response deeply in the actual data, dosages, reconstitution volumes, and timelines from the internal database sources below.

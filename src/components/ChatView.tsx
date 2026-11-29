@@ -50,7 +50,7 @@ const LOADING_STAGES = [
   },
   {
     phase: 'Retrieving',
-    detail: 'Cross-referencing 699 monographs, protocols & masterclasses...',
+    detail: 'Cross-referencing monographs, GLP-1 clinical books, protocols & masterclasses...',
     icon: Search,
     color: '#3B82F6',
   },
@@ -383,7 +383,7 @@ export default function ChatView({
                 PepTalk Clinical Intelligence
               </h2>
               <p style={{ color: 'var(--text-secondary)', maxWidth: '580px', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '2rem' }}>
-                Instant RAG synthesis across <strong>699 monographs</strong>, <strong>17 vetted protocols</strong>, <strong>75 masterclasses</strong>, and published pharmacology research.
+                Instant RAG synthesis across <strong>699 monographs</strong>, <strong>5 GLP-1 clinical books (75 chapters)</strong>, <strong>17 vetted protocols</strong>, <strong>75 masterclasses</strong>, and published pharmacology research.
               </p>
 
               {!apiKey && (

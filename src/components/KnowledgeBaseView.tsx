@@ -8,6 +8,7 @@ interface KnowledgeBaseViewProps {
   corePeptides: Compound[];
   vaultItems: Compound[];
   clinicalGuides?: Compound[];
+  glpInfoItems?: Compound[];
   extraInfoItems?: Compound[];
   activeTab: KbTabType;
   onTabChange: (tab: KbTabType) => void;
@@ -22,6 +23,7 @@ export default function KnowledgeBaseView({
   corePeptides,
   vaultItems,
   clinicalGuides = [],
+  glpInfoItems = [],
   extraInfoItems = [],
   activeTab,
   onTabChange,
@@ -39,9 +41,21 @@ export default function KnowledgeBaseView({
     if (activeTab === 'vault_cosmetic') return vaultItems.filter((i) => i.kind === 'cosmetic');
     if (activeTab === 'vault_goal') return vaultItems.filter((i) => i.kind === 'goal');
     if (activeTab === 'guides') return clinicalGuides;
+    if (activeTab === 'glp_info') return glpInfoItems;
     if (activeTab === 'extra_info') return extraInfoItems;
     return [];
-  }, [activeTab, corePeptides, vaultItems, clinicalGuides, extraInfoItems]);
+  }, [activeTab, corePeptides, vaultItems, clinicalGuides, glpInfoItems, extraInfoItems]);
+
+  const matchingGlpCountOnOtherTab = useMemo(() => {
+    if (activeTab === 'glp_info' || !search.trim()) return 0;
+    const q = search.toLowerCase().trim();
+    return glpInfoItems.filter((c) => {
+      const nameMatch = c.name.toLowerCase().includes(q);
+      const akaMatch = c.fullName?.toLowerCase().includes(q) || c.aka?.toLowerCase().includes(q);
+      const overMatch = c.overview?.toLowerCase().includes(q);
+      return nameMatch || akaMatch || overMatch;
+    }).length;
+  }, [activeTab, search, glpInfoItems]);
 
   const categories = useMemo(() => {
     const set = new Set<string>(['All']);
@@ -129,6 +143,14 @@ export default function KnowledgeBaseView({
         </button>
 
         <button
+          className={`library-tab ${activeTab === 'glp_info' ? 'active' : ''}`}
+          onClick={() => { onTabChange('glp_info'); onCategoryChange('All'); }}
+        >
+          <span>GLP-1 Information</span>
+          <span className="tab-badge-count">{glpInfoItems.length}</span>
+        </button>
+
+        <button
           className={`library-tab ${activeTab === 'extra_info' ? 'active' : ''}`}
           onClick={() => { onTabChange('extra_info'); onCategoryChange('All'); }}
         >
@@ -148,6 +170,35 @@ export default function KnowledgeBaseView({
           className="search-input-field"
         />
       </div>
+
+      {matchingGlpCountOnOtherTab > 0 && (
+        <div
+          onClick={() => {
+            onTabChange('glp_info');
+            onCategoryChange('All');
+          }}
+          style={{
+            marginBottom: '1rem',
+            padding: '0.75rem 1.1rem',
+            borderRadius: '12px',
+            background: '#F5F3FF',
+            border: '1px solid #DDD6FE',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            cursor: 'pointer',
+            flexWrap: 'wrap',
+          }}
+        >
+          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#3730A3' }}>
+            📚 <strong>{matchingGlpCountOnOtherTab}</strong> matching clinical chapters & medical books also found in <strong>GLP-1 Information</strong>.
+          </span>
+          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--primary)' }}>
+            Explore GLP-1 Information →
+          </span>
+        </div>
+      )}
 
       {/* Category Chips */}
       <div className="filter-chips-list">
@@ -192,6 +243,10 @@ export default function KnowledgeBaseView({
                     ? 'Read Full Guide →'
                     : item.kind === 'goal'
                     ? 'View Goal Stack →'
+                    : item.kind === 'glp_book'
+                    ? item.category === 'Complete Clinical Books'
+                      ? 'Open Full Book →'
+                      : 'Read GLP-1 Chapter →'
                     : item.kind === 'extra_info'
                     ? item.pdfUrl
                       ? 'Open PDF →'

@@ -964,6 +964,16 @@ body {
   input, select {
     font-size: 16px !important;
   }
+
+  .glp-reader-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 920px) {
+  .glp-reader-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 /* ========================================================================= */

@@ -1,26 +1,54 @@
 import { allCompounds } from './data/compounds';
 import { protocols } from './data/protocols';
 import { researchPapers } from './data/research';
+import { extraInfoItems } from './data/extraInfo';
 import lessonsData from './data/lessons.json';
+import { searchGlpPassages } from './glpLibrary';
 
 export interface RAGDocument {
   title: string;
-  category: 'Knowledge Base' | 'Vetted Protocol' | 'Classroom Masterclass' | 'Published Study';
+  category:
+    | 'Knowledge Base'
+    | 'Vetted Protocol'
+    | 'Classroom Masterclass'
+    | 'Published Study'
+    | 'GLP-1 Clinical Library'
+    | 'Extra Clinical Info';
   score: number;
   text: string;
   url?: string;
 }
 
 const COMMON_ALIASES: Record<string, string[]> = {
-  ozempic: ['semaglutide', 'glp-1', 'wegovy'],
-  wegovy: ['semaglutide', 'glp-1', 'ozempic'],
-  rybelsus: ['semaglutide', 'glp-1'],
-  semaglutide: ['ozempic', 'wegovy', 'glp-1'],
+  glp: ['glp-1', 'semaglutide', 'tirzepatide', 'retatrutide', 'ozempic', 'wegovy', 'mounjaro', 'zepbound', 'incretin'],
+  'glp-1': ['glp', 'semaglutide', 'tirzepatide', 'retatrutide', 'ozempic', 'wegovy', 'mounjaro', 'zepbound', 'liraglutide', 'incretin'],
+  glp1: ['glp-1', 'glp', 'semaglutide', 'tirzepatide', 'retatrutide', 'ozempic', 'wegovy', 'mounjaro', 'zepbound'],
+  'glp-ra': ['glp-1', 'semaglutide', 'tirzepatide', 'liraglutide', 'incretin'],
+  glpra: ['glp-1', 'semaglutide', 'tirzepatide', 'liraglutide', 'incretin'],
+  incretin: ['glp-1', 'gip', 'semaglutide', 'tirzepatide', 'retatrutide'],
+  incretins: ['glp-1', 'gip', 'semaglutide', 'tirzepatide', 'retatrutide'],
+  ozempic: ['semaglutide', 'glp-1', 'wegovy', 'rybelsus'],
+  wegovy: ['semaglutide', 'glp-1', 'ozempic', 'rybelsus'],
+  rybelsus: ['semaglutide', 'glp-1', 'oral semaglutide', 'ozempic'],
+  semaglutide: ['ozempic', 'wegovy', 'rybelsus', 'glp-1'],
   mounjaro: ['tirzepatide', 'gip', 'glp-1', 'zepbound'],
   zepbound: ['tirzepatide', 'gip', 'glp-1', 'mounjaro'],
   tirzepatide: ['mounjaro', 'zepbound', 'glp-1', 'gip'],
-  retatrutide: ['glp-3rt', 'ggg', 'triple agonist', 'glucagon'],
-  'glp-3rt': ['retatrutide', 'triple agonist'],
+  retatrutide: ['glp-3rt', 'ggg', 'triple agonist', 'glucagon', 'glp-1', 'gip'],
+  'glp-3rt': ['retatrutide', 'triple agonist', 'glp-1'],
+  liraglutide: ['saxenda', 'victoza', 'glp-1'],
+  saxenda: ['liraglutide', 'glp-1'],
+  victoza: ['liraglutide', 'glp-1'],
+  dulaglutide: ['trulicity', 'glp-1'],
+  trulicity: ['dulaglutide', 'glp-1'],
+  exenatide: ['byetta', 'bydureon', 'glp-1'],
+  byetta: ['exenatide', 'glp-1'],
+  cagrilintide: ['cagrisema', 'amylin', 'semaglutide', 'glp-1'],
+  cagrisema: ['cagrilintide', 'semaglutide', 'amylin', 'glp-1'],
+  orforglipron: ['oral glp-1', 'glp-1'],
+  survodutide: ['glucagon', 'glp-1'],
+  mazdutide: ['glucagon', 'glp-1'],
+  amycretin: ['amylin', 'glp-1'],
   'bpc-157': ['bpc', 'body protection compound', 'wolverine stack', 'gut healing', 'bpc157', 'ibc-156', 'ibc156', 'bpc156', 'bpc-156', 'ibc-157', 'ibc157'],
   bpc: ['bpc-157', 'wolverine stack', 'bpc157'],
   'ibc-156': ['bpc-157', 'bpc', 'wolverine stack', 'body protection compound'],
@@ -77,15 +105,29 @@ const COMMON_ALIASES: Record<string, string[]> = {
 const STOP_WORDS = new Set([
   'what', 'will', 'the', 'for', 'with', 'and', 'how', 'much',
   'about', 'from', 'this', 'that', 'yrs', 'old', 'tell', 'give', 'can', 'you',
-  'should', 'use', 'take', 'need', 'when', 'which', 'where', 'does',
+  'should', 'use', 'take', 'need', 'when', 'which', 'where', 'does', 'have',
+  'into', 'even', 'these', 'someone', 'also', 'more', 'best', 'good',
 ]);
 
 const CANONICAL_PEPTIDES = [
-  'bpc-157', 'tb-500', 'retatrutide', 'tirzepatide', 'semaglutide', 'cjc-1295',
-  'ipamorelin', 'sermorelin', 'tesamorelin', 'aod-9604', 'epithalon', 'mots-c',
+  'bpc-157', 'tb-500', 'retatrutide', 'tirzepatide', 'semaglutide', 'liraglutide', 'dulaglutide',
+  'ozempic', 'wegovy', 'mounjaro', 'zepbound', 'rybelsus', 'saxenda', 'orforglipron',
+  'cjc-1295', 'ipamorelin', 'sermorelin', 'tesamorelin', 'aod-9604', 'epithalon', 'mots-c',
   'selank', 'semax', 'kpv', 'll-37', 'ghk-cu', 'nad+', 'pt-141', 'melanotan-2',
-  'cagrilintide', 'amycretin', 'mazdutide', 'survodutide'
+  'cagrilintide', 'amycretin', 'mazdutide', 'survodutide',
 ];
+
+const GLP_TRIGGER_REGEX =
+  /\b(glp|glp-?1|glp-?ra|glp-?3rt|incretin|semaglutide|ozempic|wegovy|rybelsus|tirzepatide|mounjaro|zepbound|retatrutide|liraglutide|saxenda|victoza|dulaglutide|trulicity|exenatide|byetta|cagrilintide|cagrisema|orforglipron|survodutide|mazdutide|amycretin|food\s+noise|anti-?obesity|weight-?loss\s+(?:drug|drugs|med|meds|medication|medications)|sowell)\b/i;
+
+function normalizeGlpVariants(input: string): string {
+  return input
+    .toLowerCase()
+    .replace(/\bglp\s*[-]?\s*1s?\b/g, 'glp-1')
+    .replace(/\bglp\s*[-]?\s*3\s*rt\b/g, 'glp-3rt')
+    .replace(/\bglp\s*[-]?\s*ras?\b/g, 'glp-ra')
+    .trim();
+}
 
 function getLevenshteinDistance(a: string, b: string): number {
   if (a === b) return 0;
@@ -110,8 +152,14 @@ function getLevenshteinDistance(a: string, b: string): number {
   return matrix[b.length][a.length];
 }
 
-export function searchInternalKnowledge(query: string, maxResults: number = 8): RAGDocument[] {
-  const cleanQuery = query.toLowerCase().trim();
+export function searchInternalKnowledge(
+  query: string,
+  maxResults: number = 10,
+  conversationContext: string = ''
+): RAGDocument[] {
+  const cleanQuery = normalizeGlpVariants(query);
+  const normalizedContext = conversationContext ? normalizeGlpVariants(conversationContext) : '';
+
   const rawTokens = cleanQuery
     .replace(/[^\w\s-]/g, ' ')
     .split(/\s+/)
@@ -125,7 +173,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
       COMMON_ALIASES[t].forEach((alias) => expandedTokens.add(alias));
     }
 
-    // Fuzzy matching for peptide typos (e.g. ibc-156, retatutide, terzepatide)
+    // Fuzzy matching for peptide/GLP typos (e.g. semiglutide, terzepatide, ozempik, ibc-156)
     for (const canonical of CANONICAL_PEPTIDES) {
       const cleanCanonical = canonical.replace(/[^a-z0-9]/g, '');
       const cleanToken = t.replace(/[^a-z0-9]/g, '');
@@ -139,8 +187,28 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     }
   });
 
+  // Detect whether this query (or active conversation thread) involves GLP-1 / incretin therapy
+  const isDirectGlpQuery =
+    GLP_TRIGGER_REGEX.test(query) ||
+    GLP_TRIGGER_REGEX.test(cleanQuery) ||
+    expandedTokens.has('glp-1') ||
+    expandedTokens.has('glp');
+
+  const isContextualGlpFollowUp =
+    !isDirectGlpQuery &&
+    normalizedContext.length > 0 &&
+    GLP_TRIGGER_REGEX.test(normalizedContext);
+
+  const isGlpQuery = isDirectGlpQuery || isContextualGlpFollowUp;
+
+  if (isContextualGlpFollowUp) {
+    expandedTokens.add('glp-1');
+    expandedTokens.add('semaglutide');
+    expandedTokens.add('tirzepatide');
+  }
+
   const tokenList = Array.from(expandedTokens);
-  const matchedDocs: RAGDocument[] = [];
+  const coreMatchedDocs: RAGDocument[] = [];
 
   // Check if user specifically asks about legal/FDA/compounding
   const isRegulatoryQuery =
@@ -167,7 +235,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     cleanQuery.includes('classroom') ||
     cleanQuery.includes('curriculum');
 
-  // 1. Search Compounds (690 Monographs) - High Priority
+  // 1. Search Compounds (Monographs & Guides) - High Priority
   for (const c of allCompounds) {
     let score = 0;
     const cName = c.name.toLowerCase();
@@ -182,12 +250,10 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     const cSafety = (c.safetyWarnings || c.contraindications || '').toLowerCase();
     const cResearch = (Array.isArray(c.researchContexts) ? c.researchContexts.join(' ') : '').toLowerCase();
 
-    // Direct query hit on compound name
     if (cName === cleanQuery) score += 100;
-    else if (cName.includes(cleanQuery)) score += 60;
-    else if (cFull.includes(cleanQuery)) score += 40;
+    else if (cleanQuery.length > 2 && cName.includes(cleanQuery)) score += 60;
+    else if (cleanQuery.length > 2 && cFull.includes(cleanQuery)) score += 40;
 
-    // Token scoring
     for (const token of tokenList) {
       if (cName === token) score += 50;
       else if (cName.includes(token)) score += 30;
@@ -201,8 +267,12 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
       else if (cOverview.includes(token)) score += 3;
     }
 
+    // Avoid surfacing FDA ban regulatory guide unless regulatory query
+    if (!isRegulatoryQuery && c.id === 'fda-peptide-ban') {
+      score = Math.max(0, score - 45);
+    }
+
     if (score > 0) {
-      // Build comprehensive monograph text
       const monographParts = [
         `Compound: ${c.name} [Category: ${c.category}]`,
         c.fullName ? `Full Name: ${c.fullName}` : '',
@@ -216,7 +286,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
         cResearch ? `Research Contexts: ${cResearch}` : '',
       ].filter(Boolean);
 
-      matchedDocs.push({
+      coreMatchedDocs.push({
         title: `${c.name}${c.fullName ? ` (${c.fullName})` : ''}`,
         category: 'Knowledge Base',
         score,
@@ -233,9 +303,9 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     const pPrinciple = (p.corePrinciple || '').toLowerCase();
     const pInst = (p.instructions || '').toLowerCase();
     const pCycle = (p.cycleInfo || '').toLowerCase();
-    const pDoseSteps = (p.doseSteps || []).map((s) => `${s.step}: ${s.dose} (${s.notes || ''})`).join(' ').toLowerCase();
+    const pDoseSteps = (p.doseSteps || []).map((s: any) => `${s.step}: ${s.dose} (${s.notes || ''})`).join(' ').toLowerCase();
 
-    if (pName.includes(cleanQuery)) score += 50;
+    if (cleanQuery.length > 2 && pName.includes(cleanQuery)) score += 50;
 
     for (const token of tokenList) {
       if (pName.includes(token)) score += 35;
@@ -248,14 +318,14 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
 
     if (score > 0) {
       const stepsFormatted = (p.doseSteps || [])
-        .map((s) => `• Step ${s.step}: ${s.dose} — ${s.notes || ''}`)
+        .map((s: any) => `• Step ${s.step}: ${s.dose} — ${s.notes || ''}`)
         .join('\n');
 
       const reconFormatted = p.reconstitution?.table
-        ? p.reconstitution.table.map((r) => `  - Vial ${r.vial}: ${r.water} -> ${r.concentration} (${r.reference})`).join('\n')
+        ? p.reconstitution.table.map((r: any) => `  - Vial ${r.vial}: ${r.water} -> ${r.concentration} (${r.reference})`).join('\n')
         : p.reconstitution?.instructions || '';
 
-      matchedDocs.push({
+      coreMatchedDocs.push({
         title: `Protocol: ${p.name}`,
         category: 'Vetted Protocol',
         score,
@@ -272,7 +342,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     }
   }
 
-  // 3. Search Classroom Lessons (797 Masterclasses)
+  // 3. Search Classroom Lessons (Masterclasses)
   const lessons = lessonsData as Array<{ id: string; title: string; course: string; text: string; url: string }>;
   for (const l of lessons) {
     let score = 0;
@@ -280,7 +350,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     const lCourse = l.course.toLowerCase();
     const lText = l.text.toLowerCase();
 
-    if (lTitle.includes(cleanQuery)) score += 60;
+    if (cleanQuery.length > 2 && lTitle.includes(cleanQuery)) score += 60;
 
     for (const token of tokenList) {
       if (lTitle === token) score += 45;
@@ -290,11 +360,11 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     }
 
     if (isCourseQuery && score > 0) {
-      score += 45; // Strongly prioritize classroom lessons when user specifically asks about a class/course/video
+      score += 45;
     }
 
     if (score > 0) {
-      matchedDocs.push({
+      coreMatchedDocs.push({
         title: `Masterclass: ${l.course} - ${l.title}`,
         category: 'Classroom Masterclass',
         score,
@@ -304,7 +374,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     }
   }
 
-  // 4. Search Published Research & Regulatory Papers (31 Studies from PepPal Research Library)
+  // 4. Search Published Research & Regulatory Papers
   for (const r of researchPapers) {
     let score = 0;
     const rTitle = (r.title || '').toLowerCase();
@@ -312,22 +382,28 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     const rSource = (r.source || '').toLowerCase();
     const rPeptides = (Array.isArray(r.peptides) ? r.peptides.join(' ') : '').toLowerCase();
 
-    // If regulatory query, boost FDA/503B regulatory papers
     if (isRegulatoryQuery && (rTitle.includes('fda') || rTitle.includes('503b') || rSummary.includes('503b'))) {
       score += 25;
     }
 
-    if (rTitle.includes(cleanQuery)) score += 35;
+    if (cleanQuery.length > 2 && rTitle.includes(cleanQuery)) score += 35;
 
     for (const token of tokenList) {
       if (rTitle.includes(token)) score += 20;
-      else if (rPeptides.includes(token)) score += 25; // Strongly match when target peptide is named
+      else if (rPeptides.includes(token)) score += 25;
       else if (rSource.includes(token)) score += 8;
       else if (rSummary.includes(token)) score += 5;
     }
 
+    if (
+      !isRegulatoryQuery &&
+      (rTitle.includes('fda') || rTitle.includes('503b') || rTitle.includes('compound pharmacy') || rTitle.includes('restrict compounding'))
+    ) {
+      score = Math.max(0, score - 70);
+    }
+
     if (score > 0) {
-      matchedDocs.push({
+      coreMatchedDocs.push({
         title: `Study/Paper: ${r.title} (${r.year || 'Ref'})`,
         category: 'Published Study',
         score,
@@ -337,21 +413,106 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
     }
   }
 
-  // Sort descending by score
-  matchedDocs.sort((a, b) => b.score - a.score);
+  // 5. Search Extra Information Clinical Transcripts (e.g. Semaglutide MASH liver disease, autoimmune/gut lectures)
+  for (const ex of extraInfoItems) {
+    let score = 0;
+    const exName = ex.name.toLowerCase();
+    const exBody = (ex.body || '').toLowerCase();
 
-  // Return deduplicated top results
-  const seen = new Set<string>();
-  const topDocs: RAGDocument[] = [];
-  for (const doc of matchedDocs) {
-    if (!seen.has(doc.title)) {
-      seen.add(doc.title);
-      topDocs.push(doc);
-      if (topDocs.length >= maxResults) break;
+    if (cleanQuery.length > 3 && exName.includes(cleanQuery)) score += 45;
+    for (const token of tokenList) {
+      if (exName.includes(token)) score += 24;
+      else if (exBody.includes(token)) score += 4;
+    }
+
+    if (score >= 20) {
+      // Extract best matching snippet around first hit token
+      let excerpt = (ex.body || '').slice(0, 1400);
+      for (const tok of tokens) {
+        const idx = exBody.indexOf(tok);
+        if (idx > 200) {
+          excerpt = (ex.body || '').slice(Math.max(0, idx - 250), idx + 1150);
+          break;
+        }
+      }
+      coreMatchedDocs.push({
+        title: `Clinical Lecture: ${ex.name}`,
+        category: 'Extra Clinical Info',
+        score,
+        url: ex.videoUrl || ex.pdfUrl,
+        text: `Clinical Lecture / Transcript: "${ex.name}"\nExcerpt:\n${excerpt}`,
+      });
     }
   }
 
-  return topDocs;
+  // 6. Search GLP-1 Clinical Library (strictly built from the 5 .md books in KB_PDF/.../GLP)
+  const glpPassages = searchGlpPassages(
+    cleanQuery,
+    tokens,
+    tokenList,
+    isGlpQuery,
+    isGlpQuery ? Math.max(5, Math.ceil(maxResults * 0.5)) : 3
+  );
+
+  const glpDocs: RAGDocument[] = glpPassages.map((gp) => ({
+    title: gp.title,
+    category: 'GLP-1 Clinical Library',
+    score: gp.score,
+    text: gp.text,
+  }));
+
+  // Deduplicate core matched docs first
+  coreMatchedDocs.sort((a, b) => b.score - a.score);
+  const dedupedCore: RAGDocument[] = [];
+  const seenTitles = new Set<string>();
+  for (const doc of coreMatchedDocs) {
+    if (!seenTitles.has(doc.title)) {
+      seenTitles.add(doc.title);
+      dedupedCore.push(doc);
+    }
+  }
+
+  // When query involves GLP / GLP-1 / incretins, ALWAYS ensure top GLP-1 Clinical Library book chapters
+  // are included alongside PepTalk's monographs, protocols, and masterclasses so neither crowds out the other.
+  if (isGlpQuery && glpDocs.length > 0) {
+    const meaningfulCore = dedupedCore.filter((d) => d.score >= 24);
+    const targetGlpSlots = Math.min(glpDocs.length, Math.max(5, Math.floor(maxResults / 2)));
+    const targetCoreSlots = Math.max(0, maxResults - targetGlpSlots);
+
+    const combined: RAGDocument[] = [
+      ...meaningfulCore.slice(0, targetCoreSlots),
+      ...glpDocs.slice(0, targetGlpSlots),
+    ];
+
+    // Backfill if core had fewer meaningful matches than targetCoreSlots
+    if (combined.length < maxResults) {
+      for (const extraGlp of glpDocs.slice(targetGlpSlots)) {
+        if (!combined.some((c) => c.title === extraGlp.title)) {
+          combined.push(extraGlp);
+          if (combined.length >= maxResults) break;
+        }
+      }
+    }
+
+    combined.sort((a, b) => b.score - a.score);
+    return combined;
+  }
+
+  // Non-GLP query: allow high-confidence GLP-1 book hits (e.g. "food noise", "visceral toxic fat", "mayo clinic diet") to compete naturally
+  const strongNonGlpBookHits = glpDocs.filter((d) => d.score >= 42);
+  const merged = [...dedupedCore, ...strongNonGlpBookHits].sort((a, b) => b.score - a.score);
+
+  const finalDocs: RAGDocument[] = [];
+  const finalSeen = new Set<string>();
+  for (const doc of merged) {
+    if (!finalSeen.has(doc.title)) {
+      finalSeen.add(doc.title);
+      finalDocs.push(doc);
+      if (finalDocs.length >= maxResults) break;
+    }
+  }
+
+  return finalDocs;
 }
 
 /**
@@ -359,7 +520,7 @@ export function searchInternalKnowledge(query: string, maxResults: number = 8): 
  * clinical chat query can recommend relevant supplements from the Knowledge Base.
  */
 export function searchSupplementVault(query: string, maxResults: number = 5): RAGDocument[] {
-  const cleanQuery = query.toLowerCase().trim();
+  const cleanQuery = normalizeGlpVariants(query);
   const rawTokens = cleanQuery
     .replace(/[^\w\s-]/g, ' ')
     .split(/\s+/)
@@ -371,6 +532,14 @@ export function searchSupplementVault(query: string, maxResults: number = 5): RA
       COMMON_ALIASES[t].forEach((a) => expandedTokens.add(a));
     }
   });
+
+  // For GLP-1 queries, also surface muscle/GI/metabolic support supplement terms
+  if (GLP_TRIGGER_REGEX.test(cleanQuery) || expandedTokens.has('glp-1')) {
+    ['protein', 'collagen', 'creatine', 'magnesium', 'fiber', 'electrolyte', 'berberine', 'probiotic', 'vitamin b12'].forEach(
+      (s) => expandedTokens.add(s)
+    );
+  }
+
   const tokenList = Array.from(expandedTokens);
 
   const supplements = allCompounds.filter((c) => c.kind === 'supplement');

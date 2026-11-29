@@ -8,6 +8,7 @@ import { courses } from '@/lib/data/courses';
 import { researchPapers } from '@/lib/data/research';
 import { clinicalGuides } from '@/lib/data/guides';
 import { extraInfoItems } from '@/lib/data/extraInfo';
+import { glpInfoItems } from '@/lib/data/glpInfo';
 
 import Sidebar from '@/components/Sidebar';
 import ApiKeyModal from '@/components/ApiKeyModal';
@@ -15,6 +16,7 @@ import ChatView from '@/components/ChatView';
 import KnowledgeBaseView from '@/components/KnowledgeBaseView';
 import SupplementDetailView from '@/components/SupplementDetailView';
 import ExtraInfoDetailView from '@/components/ExtraInfoDetailView';
+import GlpBookReaderView from '@/components/GlpBookReaderView';
 import CompoundDetailView from '@/components/CompoundDetailView';
 import ProtocolsView from '@/components/ProtocolsView';
 import ProtocolDetailView from '@/components/ProtocolDetailView';
@@ -218,6 +220,7 @@ export default function Home() {
         const found =
           allCompounds.find((c) => (c.id || c.name) === st.compoundId) ||
           clinicalGuides.find((c) => (c.id || c.name) === st.compoundId) ||
+          glpInfoItems.find((c) => (c.id || c.name) === st.compoundId) ||
           extraInfoItems.find((c) => (c.id || c.name) === st.compoundId) ||
           null;
         if (found) setSelectedCompound(found);
@@ -464,7 +467,7 @@ export default function Home() {
           onNewChat={handleNewChat}
           onCollapse={() => setIsSidebarOpen(false)}
           apiKey={effectiveApiKey}
-          compoundCount={allCompounds.length}
+          compoundCount={allCompounds.length + glpInfoItems.length + extraInfoItems.length}
           courseCount={courses.length}
           chatSessions={chatSessions}
           activeSessionId={activeSessionId}
@@ -574,6 +577,7 @@ export default function Home() {
               corePeptides={corePeptides}
               vaultItems={vaultItems}
               clinicalGuides={clinicalGuides}
+              glpInfoItems={glpInfoItems}
               extraInfoItems={extraInfoItems}
               activeTab={kbActiveTab}
               onTabChange={handleKbTabChange}
@@ -591,6 +595,18 @@ export default function Home() {
                 supplement={selectedCompound}
                 onBack={() => setCurrentView('knowledge')}
                 onAskAi={handleAskAiAboutCompound}
+              />
+            ) : selectedCompound.kind === 'glp_book' ? (
+              <GlpBookReaderView
+                item={selectedCompound}
+                onBack={() => setCurrentView('knowledge')}
+                onAskAi={(topic) => {
+                  setChatPrompt(
+                    `Drawing from the PepTalk GLP-1 Clinical Library and internal peptide protocols, provide a comprehensive, actionable clinical breakdown on: ${topic} — including mechanisms, dosing/titration nuances, nutrition & lean-mass protection, side-effect troubleshooting, and safety considerations.`
+                  );
+                  setCurrentView('chat');
+                  pushHistory({ view: 'chat' });
+                }}
               />
             ) : selectedCompound.kind === 'extra_info' ? (
               <ExtraInfoDetailView

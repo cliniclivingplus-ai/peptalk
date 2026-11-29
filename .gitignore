@@ -13,9 +13,13 @@ Classroom - Course Folders/
 *.cookie
 *.env
 *.env.local
+*firebase-adminsdk*.json
 data/*.json
 data/clinic_users.json
 data/clinic_roster.json
+
+# Raw local KB source documents (parsed outputs live in src/lib/data/)
+KB_PDF/
 
 
 # Logs and error outputs
