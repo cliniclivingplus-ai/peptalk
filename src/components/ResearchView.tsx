@@ -47,7 +47,7 @@ export default function ResearchView({ papers }: ResearchViewProps) {
         <div>
           <h1 className="page-title">Published Clinical Research</h1>
           <p className="page-subtitle">
-            Curated PubMed articles, clinical trials, and pharmacology peer-reviewed studies extracted from the PepPal Research Library.
+            Curated PubMed articles, randomized clinical trials, and peer-reviewed pharmacology studies.
           </p>
         </div>
       </div>

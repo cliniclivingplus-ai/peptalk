@@ -45,6 +45,39 @@ interface CompoundDetailViewProps {
   onSelectProtocol?: (protocol: Protocol) => void;
 }
 
+function formatGoalStackMarkdown(raw: string): string {
+  if (!raw) return '';
+  const emojiStrip = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+  const cleanedLines = raw
+    .replace(/\r\n/g, '\n')
+    .replace(emojiStrip, '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => {
+      if (!line) return true;
+      if (/^(?:P E P T I D E|S U P P L E M E N T|C O S M E T I C)$/i.test(line)) return false;
+      if (/^Compound\s+Evidence\s+Dose\s+Why it is in this pathway/i.test(line)) return false;
+      return true;
+    })
+    .map((line) => {
+      if (/^PATHWAY\s+\d+\s*[·•-]/i.test(line)) {
+        return `\n## ${line.replace(/\s*—\s*/g, ': ')}\n`;
+      }
+      if (/^MARKERS THAT TELL YOU THIS IS YOUR PATHWAY$/i.test(line)) {
+        return `\n#### Diagnostic Biomarker Panel\n`;
+      }
+      if (/^Suggested panel\./i.test(line)) {
+        return `**${line.replace(/\s{2,}/g, ' ')}**`;
+      }
+      if (/^How to read it\./i.test(line)) {
+        return `> **Clinical Interpretation:** ${line.replace(/^How to read it\.\s*/i, '')}`;
+      }
+      return line;
+    });
+
+  return cleanedLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
 export default function CompoundDetailView({
   compound,
   onBack,
@@ -168,7 +201,7 @@ export default function CompoundDetailView({
         </div>
 
         <div className="compound-item-card" style={{ padding: '2.25rem', cursor: 'default' }}>
-          <ClinicalMarkdown content={compound.body || ''} />
+          <ClinicalMarkdown content={formatGoalStackMarkdown(compound.body || '')} />
         </div>
       </div>
     );
@@ -223,7 +256,7 @@ export default function CompoundDetailView({
         </div>
 
         <div className="compound-item-card" style={{ padding: '2.25rem', cursor: 'default' }}>
-          <ClinicalMarkdown content={compound.body || ''} />
+          <ClinicalMarkdown content={formatGoalStackMarkdown(compound.body || '')} />
         </div>
       </div>
     );
@@ -395,16 +428,16 @@ export default function CompoundDetailView({
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
             <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Sparkles size={18} />
+              <FileText size={18} />
             </div>
             <div>
-              <strong style={{ fontSize: '0.98rem', color: '#4C1D95' }}>Official PepPal Clinical Dosing Protocol Available</strong>
-              <p style={{ fontSize: '0.85rem', color: '#6D28D9', marginTop: '0.15rem' }}>
+              <strong style={{ fontSize: '0.96rem', color: '#312E81' }}>Vetted Clinical Dosing Protocol Available</strong>
+              <p style={{ fontSize: '0.84rem', color: '#4338CA', marginTop: '0.15rem' }}>
                 {matchedProtocol.name} · Step-by-step titration schedules, reconstitution math & injection timing.
               </p>
             </div>
           </div>
-          <span style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '0.92rem' }}>Open Protocol →</span>
+          <span style={{ color: 'var(--primary)', fontWeight: 700, fontSize: '0.88rem' }}>Open Protocol</span>
         </div>
       )}
 
@@ -896,7 +929,7 @@ export default function CompoundDetailView({
             <div style={{ marginBottom: '1.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
                 <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  Bloodwork — What This Compound Is Expected To Move
+                  Expected Biomarker & Laboratory Shifts
                 </span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                   {parsed.bloodwork.tableRows.length} Clinical Markers
@@ -952,10 +985,10 @@ export default function CompoundDetailView({
                             </span>
                           </td>
                           <td style={{ padding: '0.95rem 1rem', verticalAlign: 'top', color: '#3A3D4D', lineHeight: 1.6 }}>
-                            {row.why || '—'}
+                            {row.why || '-'}
                           </td>
                           <td style={{ padding: '0.95rem 1rem', verticalAlign: 'top', color: '#1E293B', lineHeight: 1.6, fontSize: '0.88rem' }}>
-                            {row.whatToDo || '—'}
+                            {row.whatToDo || '-'}
                           </td>
                         </tr>
                       );

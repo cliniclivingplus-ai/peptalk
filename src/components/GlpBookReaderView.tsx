@@ -7,18 +7,22 @@ import {
   ArrowLeft,
   BookOpen,
   Search,
-  Sparkles,
+  MessageSquare,
   ChevronLeft,
   ChevronRight,
   List,
-  CheckCircle2,
+  Clock,
+  X,
 } from 'lucide-react';
 
 interface GlpChapterData {
   index: number;
+  label: string;
   title: string;
+  subtitle: string;
   category: string;
   chars: number;
+  readMinutes: number;
   excerpt: string;
   text: string;
 }
@@ -28,6 +32,7 @@ interface GlpBookData {
   title: string;
   shortTitle: string;
   author: string;
+  credentials?: string;
   overview: string;
   chars: number;
   chapters: GlpChapterData[];
@@ -53,7 +58,7 @@ export default function GlpBookReaderView({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>('');
   const [showMobileToc, setShowMobileToc] = useState<boolean>(false);
-  const chapterTopRef = useRef<HTMLDivElement>(null);
+  const readerTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setActiveChapterIdx(typeof item.chapterIndex === 'number' ? item.chapterIndex : 0);
@@ -71,11 +76,11 @@ export default function GlpBookReaderView({
         if (data?.book) {
           setBook(data.book);
         } else {
-          setError(data?.message || 'Unable to load GLP-1 clinical book.');
+          setError(data?.message || 'Unable to load clinical text.');
         }
       })
       .catch((err) => {
-        if (!cancelled) setError(err.message || 'Failed to load GLP-1 clinical book.');
+        if (!cancelled) setError(err.message || 'Failed to load clinical text.');
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -91,7 +96,7 @@ export default function GlpBookReaderView({
     const q = bookSearch.trim().toLowerCase();
     const counts = new Map<number, number>();
     for (const ch of book.chapters) {
-      const hay = `${ch.title}\n${ch.text}`.toLowerCase();
+      const hay = `${ch.title}\n${ch.subtitle || ''}\n${ch.text}`.toLowerCase();
       let count = 0;
       let pos = 0;
       while ((pos = hay.indexOf(q, pos)) !== -1) {
@@ -108,7 +113,16 @@ export default function GlpBookReaderView({
     return book.chapters[activeChapterIdx] || book.chapters[0];
   }, [book, activeChapterIdx]);
 
-  // Filter chapter blocks if user searches inside book and wants focused hits, or show full chapter if not searching
+  const prevChapter = useMemo(() => {
+    if (!book || !activeChapter || activeChapter.index <= 0) return null;
+    return book.chapters[activeChapter.index - 1] || null;
+  }, [book, activeChapter]);
+
+  const nextChapter = useMemo(() => {
+    if (!book || !activeChapter || activeChapter.index >= book.chapters.length - 1) return null;
+    return book.chapters[activeChapter.index + 1] || null;
+  }, [book, activeChapter]);
+
   const displayedMarkdown = useMemo(() => {
     if (!activeChapter) return '';
     const q = bookSearch.trim().toLowerCase();
@@ -117,7 +131,7 @@ export default function GlpBookReaderView({
     const blocks = activeChapter.text.split(/\n\s*\n/);
     const matching = blocks.filter((b) => b.toLowerCase().includes(q));
     if (matching.length === 0) {
-      return `> No exact paragraphs in **${activeChapter.title}** contain "${bookSearch.trim()}". Select a highlighted chapter in the Table of Contents on the left to jump directly to matching sections.`;
+      return `> No paragraphs in **${activeChapter.title}** match "${bookSearch.trim()}". Select a highlighted chapter in the Contents panel to view matching sections.`;
     }
     return matching.join('\n\n---\n\n');
   }, [activeChapter, bookSearch]);
@@ -125,181 +139,84 @@ export default function GlpBookReaderView({
   const handleSelectChapter = (idx: number) => {
     setActiveChapterIdx(idx);
     setShowMobileToc(false);
-    chapterTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    readerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
-    <div style={{ maxWidth: '1220px', margin: '0 auto', paddingBottom: '3rem' }} ref={chapterTopRef}>
-      {/* Top Action Bar */}
+    <div style={{ maxWidth: '1240px', margin: '0 auto', paddingBottom: '3rem' }} ref={readerTopRef}>
+      {/* Top Breadcrumb & Action Bar */}
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '1.25rem',
+          marginBottom: '1rem',
           flexWrap: 'wrap',
           gap: '0.75rem',
         }}
       >
-        <button
-          type="button"
-          onClick={onBack}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.45rem',
-            background: 'none',
-            border: 'none',
-            color: 'var(--text-secondary)',
-            fontSize: '0.9rem',
-            fontWeight: 600,
-            cursor: 'pointer',
-            padding: '0.25rem 0',
-          }}
-        >
-          <ArrowLeft size={16} />
-          <span>Back to Knowledge Base</span>
-        </button>
-
-        {onAskAi && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             type="button"
-            onClick={() =>
-              onAskAi(
-                activeChapter && book
-                  ? `${activeChapter.title} (from ${book.shortTitle})`
-                  : item.name
-              )
-            }
+            onClick={onBack}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.45rem',
-              padding: '0.52rem 1.05rem',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #7F66FF 0%, #583EDB 100%)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '0.84rem',
-              fontWeight: 700,
+              gap: '0.4rem',
+              background: '#FFFFFF',
+              border: '1px solid #E2E8F0',
+              borderRadius: '8px',
+              color: '#334155',
+              fontSize: '0.82rem',
+              fontWeight: 600,
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(127, 102, 255, 0.28)',
+              padding: '0.38rem 0.75rem',
             }}
           >
-            <Sparkles size={14} />
-            <span>Ask PepTalk AI About This GLP-1 Topic</span>
+            <ArrowLeft size={14} />
+            <span>Knowledge Base</span>
           </button>
-        )}
-      </div>
 
-      {/* Book Header Card */}
-      <div
-        style={{
-          background: '#FFFFFF',
-          border: '1px solid var(--border)',
-          borderRadius: '16px',
-          padding: '1.6rem 1.85rem',
-          marginBottom: '1.35rem',
-          boxShadow: '0 2px 12px rgba(17, 17, 22, 0.04)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.65rem' }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.38rem',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              color: 'var(--primary)',
-              background: '#F1EEFE',
-              border: '1px solid #DDD6FE',
-              borderRadius: '9999px',
-              padding: '0.24rem 0.75rem',
-            }}
-          >
-            <BookOpen size={13} />
-            <span>GLP-1 Clinical Library</span>
-          </span>
           {book && (
-            <span className="badge-tag">{book.chapters.length} Chapters</span>
-          )}
-          {activeChapter && (
-            <span className="badge-tag" style={{ background: '#ECFDF5', color: '#065F46' }}>
-              {activeChapter.category}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem', color: '#64748B' }}>
+              <span>/</span>
+              <span style={{ fontWeight: 600, color: '#0F172A' }}>{book.shortTitle}</span>
+              <span style={{ color: '#94A3B8' }}>· {book.author}</span>
+            </div>
           )}
         </div>
 
-        <h1
-          style={{
-            fontSize: '1.65rem',
-            fontWeight: 800,
-            color: 'var(--text-main)',
-            letterSpacing: '-0.02em',
-            margin: '0 0 0.35rem 0',
-            lineHeight: 1.25,
-          }}
-        >
-          {book ? book.title : item.name}
-        </h1>
-
-        <p style={{ fontSize: '0.92rem', fontWeight: 700, color: 'var(--primary)', margin: '0 0 0.65rem 0' }}>
-          {book ? book.author : item.fullName}
-        </p>
-
-        <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
-          {book ? book.overview : item.overview}
-        </p>
-
-        {/* Search across all chapters in this book */}
-        {book && (
-          <div style={{ marginTop: '1.1rem', display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: '460px' }}>
-              <Search
-                size={15}
-                style={{
-                  position: 'absolute',
-                  left: '12px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--text-muted)',
-                }}
-              />
-              <input
-                type="text"
-                value={bookSearch}
-                onChange={(e) => setBookSearch(e.target.value)}
-                placeholder="Search across all chapters of this GLP-1 book (e.g. protein, nausea, titration, stopping)..."
-                style={{
-                  width: '100%',
-                  padding: '0.52rem 0.85rem 0.52rem 2.2rem',
-                  borderRadius: '10px',
-                  border: '1px solid var(--border)',
-                  fontSize: '0.84rem',
-                  background: '#FAF9FE',
-                  outline: 'none',
-                }}
-              />
-            </div>
-
-            {bookSearch.trim() && (
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--primary)' }}>
-                Found in {chapterMatchCounts.size} of {book.chapters.length} chapters
-              </span>
-            )}
-
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+          {book && (
             <button
               type="button"
               onClick={() => setShowMobileToc((v) => !v)}
               className="btn btn-outline"
-              style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem' }}
+              style={{ fontSize: '0.8rem', padding: '0.4rem 0.75rem' }}
             >
               <List size={14} />
-              <span>{showMobileToc ? 'Hide Chapters' : 'All Chapters'}</span>
+              <span>{showMobileToc ? 'Close Contents' : 'Contents'}</span>
             </button>
-          </div>
-        )}
+          )}
+
+          {onAskAi && (
+            <button
+              type="button"
+              onClick={() =>
+                onAskAi(
+                  activeChapter && book
+                    ? `${activeChapter.title} (${book.shortTitle} by ${book.author})`
+                    : item.name
+                )
+              }
+              className="btn btn-primary"
+              style={{ fontSize: '0.82rem', padding: '0.44rem 0.9rem' }}
+            >
+              <MessageSquare size={14} />
+              <span>Ask PepTalk</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Loading / Error State */}
@@ -307,15 +224,16 @@ export default function GlpBookReaderView({
         <div
           style={{
             background: '#FFFFFF',
-            border: '1px solid var(--border)',
-            borderRadius: '16px',
+            border: '1px solid #E2E8F0',
+            borderRadius: '12px',
             padding: '3rem',
             textAlign: 'center',
-            color: 'var(--text-secondary)',
-            fontWeight: 600,
+            color: '#64748B',
+            fontSize: '0.9rem',
+            fontWeight: 500,
           }}
         >
-          Loading GLP-1 clinical chapters...
+          Loading clinical reference...
         </div>
       )}
 
@@ -324,9 +242,10 @@ export default function GlpBookReaderView({
           style={{
             background: '#FEF2F2',
             border: '1px solid #FECACA',
-            borderRadius: '16px',
-            padding: '2rem',
+            borderRadius: '12px',
+            padding: '1.5rem',
             color: '#991B1B',
+            fontSize: '0.9rem',
             fontWeight: 600,
           }}
         >
@@ -334,47 +253,104 @@ export default function GlpBookReaderView({
         </div>
       )}
 
-      {/* Reader Body: Chapter Sidebar + Active Chapter Content */}
+      {/* Main Split Reader Layout */}
       {book && activeChapter && !isLoading && (
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: showMobileToc ? '1fr' : 'minmax(260px, 310px) minmax(0, 1fr)',
-            gap: '1.25rem',
+            gridTemplateColumns: showMobileToc ? '1fr' : '276px minmax(0, 1fr)',
+            gap: '1.35rem',
             alignItems: 'start',
           }}
           className="glp-reader-grid"
         >
-          {/* Table of Contents */}
+          {/* Left Sticky Contents Rail */}
           <aside
             style={{
               background: '#FFFFFF',
-              border: '1px solid var(--border)',
-              borderRadius: '16px',
+              border: '1px solid #E2E8F0',
+              borderRadius: '12px',
               overflow: 'hidden',
               position: showMobileToc ? 'static' : 'sticky',
-              top: '1rem',
-              maxHeight: showMobileToc ? 'none' : 'calc(100vh - 120px)',
+              top: '0.75rem',
+              maxHeight: showMobileToc ? 'none' : 'calc(100vh - 108px)',
               display: 'flex',
               flexDirection: 'column',
             }}
           >
-            <div
-              style={{
-                padding: '0.9rem 1.1rem',
-                background: '#FAF9FE',
-                borderBottom: '1px solid var(--border)',
-                fontSize: '0.82rem',
-                fontWeight: 800,
-                color: 'var(--text-main)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-              }}
-            >
-              Book Chapters ({book.chapters.length})
+            {/* Book Identity & Search inside Rail */}
+            <div style={{ padding: '0.95rem 1rem', borderBottom: '1px solid #E2E8F0', background: '#FAFAFC' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '0.25rem' }}>
+                <BookOpen size={12} style={{ color: 'var(--primary)' }} />
+                <span>Contents · {book.chapters.length} Sections</span>
+              </div>
+              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.3 }}>
+                {book.shortTitle}
+              </div>
+              <div style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '0.12rem' }}>
+                {book.author}
+              </div>
+
+              {/* Compact Search Input */}
+              <div style={{ position: 'relative', marginTop: '0.75rem' }}>
+                <Search
+                  size={13}
+                  style={{
+                    position: 'absolute',
+                    left: '9px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: '#94A3B8',
+                  }}
+                />
+                <input
+                  type="text"
+                  value={bookSearch}
+                  onChange={(e) => setBookSearch(e.target.value)}
+                  placeholder="Filter in book..."
+                  style={{
+                    width: '100%',
+                    padding: '0.4rem 1.8rem 0.4rem 1.85rem',
+                    borderRadius: '7px',
+                    border: '1px solid #E2E8F0',
+                    fontSize: '0.78rem',
+                    background: '#FFFFFF',
+                    color: '#0F172A',
+                    outline: 'none',
+                  }}
+                />
+                {bookSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setBookSearch('')}
+                    aria-label="Clear book search"
+                    style={{
+                      position: 'absolute',
+                      right: '6px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'none',
+                      border: 'none',
+                      color: '#94A3B8',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      padding: '2px',
+                    }}
+                  >
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+
+              {bookSearch.trim() && (
+                <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#059669', marginTop: '0.4rem' }}>
+                  Matches in {chapterMatchCounts.size} of {book.chapters.length} chapters
+                </div>
+              )}
             </div>
 
-            <div style={{ overflowY: 'auto', padding: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+            {/* Clean Chapter List */}
+            <div style={{ overflowY: 'auto', padding: '0.4rem' }}>
               {book.chapters.map((ch) => {
                 const isActive = ch.index === activeChapter.index;
                 const hits = chapterMatchCounts.get(ch.index) || 0;
@@ -385,33 +361,58 @@ export default function GlpBookReaderView({
                     type="button"
                     onClick={() => handleSelectChapter(ch.index)}
                     style={{
+                      width: '100%',
                       textAlign: 'left',
-                      padding: '0.62rem 0.78rem',
-                      borderRadius: '10px',
-                      border: isActive ? '1px solid #DDD6FE' : '1px solid transparent',
+                      padding: '0.55rem 0.7rem',
+                      marginBottom: '2px',
+                      borderRadius: '8px',
+                      border: 'none',
+                      borderLeft: isActive ? '3px solid var(--primary)' : '3px solid transparent',
                       background: isActive ? '#F5F3FF' : hits > 0 ? '#F0FDF4' : 'transparent',
-                      color: isActive ? 'var(--primary)' : 'var(--text-main)',
-                      fontSize: '0.82rem',
-                      fontWeight: isActive ? 700 : 500,
-                      lineHeight: 1.4,
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'flex-start',
                       justifyContent: 'space-between',
                       gap: '0.5rem',
+                      transition: 'background 0.12s ease',
                     }}
                   >
-                    <span style={{ flex: 1 }}>{ch.title}</span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontSize: '0.67rem',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          letterSpacing: '0.04em',
+                          color: isActive ? 'var(--primary)' : '#94A3B8',
+                          marginBottom: '0.12rem',
+                        }}
+                      >
+                        {ch.label}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '0.82rem',
+                          fontWeight: isActive ? 700 : 500,
+                          color: isActive ? '#0F172A' : '#334155',
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {ch.title}
+                      </div>
+                    </div>
+
                     {hits > 0 && (
                       <span
                         style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 800,
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
                           background: '#DCFCE7',
                           color: '#166534',
                           borderRadius: '999px',
-                          padding: '0.1rem 0.45rem',
+                          padding: '0.08rem 0.42rem',
                           flexShrink: 0,
+                          marginTop: '0.15rem',
                         }}
                       >
                         {hits}
@@ -423,98 +424,150 @@ export default function GlpBookReaderView({
             </div>
           </aside>
 
-          {/* Active Chapter Reader Card */}
+          {/* Right Editorial Reading Surface */}
           {!showMobileToc && (
-            <div
+            <article
               style={{
                 background: '#FFFFFF',
-                border: '1px solid var(--border)',
-                borderRadius: '16px',
+                border: '1px solid #E2E8F0',
+                borderRadius: '12px',
                 overflow: 'hidden',
-                boxShadow: '0 2px 12px rgba(17, 17, 22, 0.04)',
               }}
             >
-              <div
+              {/* Chapter Header */}
+              <header
                 style={{
-                  padding: '1.25rem 1.85rem',
-                  background: '#FAF9FE',
-                  borderBottom: '1px solid var(--border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '0.75rem',
+                  padding: '1.65rem 2.4rem 1.35rem 2.4rem',
+                  borderBottom: '1px solid #F1F5F9',
+                  background: '#FFFFFF',
                 }}
               >
-                <div>
-                  <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '0.2rem' }}>
-                    Chapter {activeChapter.index + 1} of {book.chapters.length} · {activeChapter.category}
-                  </div>
-                  <h2 style={{ fontSize: '1.28rem', fontWeight: 800, color: 'var(--text-main)', margin: 0, lineHeight: 1.3 }}>
-                    {activeChapter.title}
-                  </h2>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.55rem',
+                    flexWrap: 'wrap',
+                    marginBottom: '0.55rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    color: '#64748B',
+                  }}
+                >
+                  <span style={{ color: 'var(--primary)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    {activeChapter.label}
+                  </span>
+                  <span>·</span>
+                  <span>{activeChapter.category}</span>
+                  <span>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Clock size={12} />
+                    <span>{activeChapter.readMinutes || Math.max(2, Math.round(activeChapter.chars / 1300))} min read</span>
+                  </span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.76rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  <CheckCircle2 size={14} color="#10B981" />
-                  <span>{(activeChapter.chars / 1000).toFixed(1)}k chars</span>
-                </div>
-              </div>
+                <h1
+                  style={{
+                    fontSize: '1.65rem',
+                    fontWeight: 800,
+                    color: '#0F172A',
+                    letterSpacing: '-0.022em',
+                    lineHeight: 1.25,
+                    margin: 0,
+                  }}
+                >
+                  {activeChapter.title}
+                </h1>
 
-              <div style={{ padding: '1.85rem 2.1rem' }}>
+                {activeChapter.subtitle && (
+                  <p
+                    style={{
+                      fontSize: '0.95rem',
+                      color: '#64748B',
+                      lineHeight: 1.55,
+                      margin: '0.45rem 0 0 0',
+                      maxWidth: '68ch',
+                    }}
+                  >
+                    {activeChapter.subtitle}
+                  </p>
+                )}
+              </header>
+
+              {/* Chapter Prose Body */}
+              <div style={{ padding: '1.75rem 2.4rem 2.25rem 2.4rem', maxWidth: '82ch' }}>
                 <ClinicalMarkdown content={displayedMarkdown} />
               </div>
 
-              {/* Chapter Footer Navigation */}
-              <div
+              {/* Clean Docs-Style Prev / Next Chapter Footer */}
+              <footer
                 style={{
-                  padding: '1.15rem 1.85rem',
-                  background: '#FAF9FE',
-                  borderTop: '1px solid var(--border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '1rem',
-                  flexWrap: 'wrap',
+                  padding: '1.25rem 2.4rem',
+                  borderTop: '1px solid #E2E8F0',
+                  background: '#FAFAFC',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '0.85rem',
                 }}
               >
-                <button
-                  type="button"
-                  disabled={activeChapter.index === 0}
-                  onClick={() => handleSelectChapter(activeChapter.index - 1)}
-                  className="btn btn-outline"
-                  style={{
-                    opacity: activeChapter.index === 0 ? 0.45 : 1,
-                    cursor: activeChapter.index === 0 ? 'not-allowed' : 'pointer',
-                    fontSize: '0.84rem',
-                    padding: '0.5rem 0.95rem',
-                  }}
-                >
-                  <ChevronLeft size={15} />
-                  <span>Previous Chapter</span>
-                </button>
+                {prevChapter ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectChapter(prevChapter.index)}
+                    style={{
+                      textAlign: 'left',
+                      padding: '0.75rem 1rem',
+                      borderRadius: '9px',
+                      border: '1px solid #E2E8F0',
+                      background: '#FFFFFF',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.2rem',
+                    }}
+                  >
+                    <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <ChevronLeft size={13} />
+                      <span>Previous · {prevChapter.label}</span>
+                    </span>
+                    <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#0F172A' }}>
+                      {prevChapter.title}
+                    </span>
+                  </button>
+                ) : (
+                  <div />
+                )}
 
-                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  {book.shortTitle}
-                </span>
-
-                <button
-                  type="button"
-                  disabled={activeChapter.index >= book.chapters.length - 1}
-                  onClick={() => handleSelectChapter(activeChapter.index + 1)}
-                  className="btn btn-primary"
-                  style={{
-                    opacity: activeChapter.index >= book.chapters.length - 1 ? 0.45 : 1,
-                    cursor: activeChapter.index >= book.chapters.length - 1 ? 'not-allowed' : 'pointer',
-                    fontSize: '0.84rem',
-                    padding: '0.5rem 0.95rem',
-                  }}
-                >
-                  <span>Next Chapter</span>
-                  <ChevronRight size={15} />
-                </button>
-              </div>
-            </div>
+                {nextChapter ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectChapter(nextChapter.index)}
+                    style={{
+                      textAlign: 'right',
+                      padding: '0.75rem 1rem',
+                      borderRadius: '9px',
+                      border: '1px solid #E2E8F0',
+                      background: '#FFFFFF',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'flex-end',
+                      gap: '0.2rem',
+                    }}
+                  >
+                    <span style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748B', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                      <span>Next · {nextChapter.label}</span>
+                      <ChevronRight size={13} />
+                    </span>
+                    <span style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--primary)' }}>
+                      {nextChapter.title}
+                    </span>
+                  </button>
+                ) : (
+                  <div />
+                )}
+              </footer>
+            </article>
           )}
         </div>
       )}

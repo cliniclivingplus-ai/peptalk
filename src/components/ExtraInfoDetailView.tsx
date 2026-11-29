@@ -7,11 +7,9 @@ import {
   ExternalLink,
   PlayCircle,
   FileText,
-  Download,
-  Copy,
-  Check,
   Search,
-  Sparkles,
+  MessageSquare,
+  Clock,
 } from 'lucide-react';
 
 interface ExtraInfoDetailViewProps {
@@ -25,35 +23,32 @@ export default function ExtraInfoDetailView({
   onBack,
   onAskAi,
 }: ExtraInfoDetailViewProps) {
-  const [copied, setCopied] = useState(false);
   const [transcriptSearch, setTranscriptSearch] = useState('');
+  const [showTimestamps, setShowTimestamps] = useState(false);
 
   const isVideo = !!item.videoUrl;
   const isPdf = !!item.pdfUrl;
 
-  const handleCopy = () => {
-    if (!item.body) return;
-    navigator.clipboard.writeText(item.body);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  // Format transcript into readable paragraphs and optionally filter by search
   const paragraphs = useMemo(() => {
     const raw = (item.body || '').trim();
     if (!raw) return [];
     const lines = raw
       .split(/\r?\n/)
       .map((l) => l.trim())
-      .filter(Boolean);
+      .filter((l) => Boolean(l) && !/^https?:\/\/(?:www\.)?youtube\.com/i.test(l) && l !== item.name);
 
-    // Group short transcript lines into clean readable blocks (~450 chars each)
+    const processedLines = showTimestamps
+      ? lines
+      : lines
+          .map((l) => l.replace(/\[\d{2}:\d{2}:\d{2}\]\s*/g, '').trim())
+          .filter(Boolean);
+
     const grouped: string[] = [];
     let buffer = '';
-    for (const line of lines) {
+    for (const line of processedLines) {
       if (!buffer) {
         buffer = line;
-      } else if (buffer.length + line.length < 480) {
+      } else if (buffer.length + line.length < 520) {
         buffer += ' ' + line;
       } else {
         grouped.push(buffer);
@@ -65,7 +60,7 @@ export default function ExtraInfoDetailView({
     const q = transcriptSearch.trim().toLowerCase();
     if (!q) return grouped;
     return grouped.filter((p) => p.toLowerCase().includes(q));
-  }, [item.body, transcriptSearch]);
+  }, [item.body, item.name, transcriptSearch, showTimestamps]);
 
   return (
     <div style={{ maxWidth: '1040px', margin: '0 auto', paddingBottom: '2.5rem' }}>
@@ -75,7 +70,7 @@ export default function ExtraInfoDetailView({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: '1.25rem',
+          marginBottom: '1.15rem',
           flexWrap: 'wrap',
           gap: '0.75rem',
         }}
@@ -86,41 +81,30 @@ export default function ExtraInfoDetailView({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.45rem',
-            background: 'none',
-            border: 'none',
-            color: 'var(--text-secondary)',
-            fontSize: '0.88rem',
+            gap: '0.4rem',
+            background: '#FFFFFF',
+            border: '1px solid #E2E8F0',
+            borderRadius: '8px',
+            color: '#334155',
+            fontSize: '0.82rem',
             fontWeight: 600,
             cursor: 'pointer',
-            padding: '0.25rem 0',
+            padding: '0.38rem 0.75rem',
           }}
         >
-          <ArrowLeft size={16} />
-          <span>Back to library</span>
+          <ArrowLeft size={14} />
+          <span>Knowledge Base</span>
         </button>
 
         {onAskAi && (
           <button
             type="button"
             onClick={() => onAskAi(item.name)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.48rem 0.95rem',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #7F66FF 0%, #583EDB 100%)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(127, 102, 255, 0.25)',
-            }}
+            className="btn btn-primary"
+            style={{ fontSize: '0.82rem', padding: '0.44rem 0.9rem' }}
           >
-            <Sparkles size={14} />
-            <span>Ask AI about this topic</span>
+            <MessageSquare size={14} />
+            <span>Ask PepTalk</span>
           </button>
         )}
       </div>
@@ -129,47 +113,45 @@ export default function ExtraInfoDetailView({
       <div
         style={{
           background: '#FFFFFF',
-          border: '1px solid var(--border)',
-          borderRadius: '16px',
+          border: '1px solid #E2E8F0',
+          borderRadius: '12px',
           overflow: 'hidden',
-          marginBottom: '1.5rem',
-          boxShadow: '0 2px 12px rgba(17, 17, 22, 0.04)',
+          marginBottom: '1.25rem',
         }}
       >
-        <div style={{ padding: '1.65rem 2rem' }}>
+        <div style={{ padding: '1.5rem 1.85rem' }}>
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              fontSize: '0.76rem',
+              fontSize: '0.74rem',
               fontWeight: 700,
-              color: isVideo ? '#DC2626' : 'var(--primary)',
-              background: isVideo ? '#FEF2F2' : '#F1EEFE',
+              color: isVideo ? '#B91C1C' : 'var(--primary)',
+              background: isVideo ? '#FEF2F2' : '#F5F3FF',
               border: isVideo ? '1px solid #FECACA' : '1px solid #DDD6FE',
-              borderRadius: '9999px',
-              padding: '0.24rem 0.75rem',
-              marginBottom: '0.75rem',
+              borderRadius: '6px',
+              padding: '0.2rem 0.65rem',
+              marginBottom: '0.65rem',
             }}
           >
             {isVideo ? <PlayCircle size={13} /> : <FileText size={13} />}
-            <span>Extra Information · {item.category}</span>
+            <span>{item.category}</span>
           </div>
 
           <h1
             style={{
-              fontSize: '1.65rem',
+              fontSize: '1.55rem',
               fontWeight: 800,
-              color: 'var(--text-main)',
+              color: '#0F172A',
               letterSpacing: '-0.02em',
-              margin: '0 0 0.75rem 0',
+              margin: '0 0 0.65rem 0',
               lineHeight: 1.25,
             }}
           >
             {item.name}
           </h1>
 
-          {/* Direct Video Link Banner */}
           {isVideo && item.videoUrl && (
             <div
               style={{
@@ -178,24 +160,24 @@ export default function ExtraInfoDetailView({
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '0.75rem',
-                background: '#FAF9FE',
-                border: '1px solid var(--border)',
-                borderRadius: '12px',
-                padding: '0.85rem 1.1rem',
-                marginTop: '0.75rem',
+                background: '#F8FAFC',
+                border: '1px solid #E2E8F0',
+                borderRadius: '10px',
+                padding: '0.75rem 1rem',
+                marginTop: '0.65rem',
               }}
             >
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                  YouTube Video Link
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Source Lecture
                 </div>
                 <a
                   href={item.videoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    fontSize: '0.88rem',
-                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
                     color: 'var(--primary)',
                     textDecoration: 'underline',
                     wordBreak: 'break-all',
@@ -213,27 +195,26 @@ export default function ExtraInfoDetailView({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.4rem',
-                  padding: '0.52rem 1rem',
-                  borderRadius: '10px',
-                  background: '#DC2626',
+                  padding: '0.45rem 0.9rem',
+                  borderRadius: '8px',
+                  background: '#0F172A',
                   color: '#FFFFFF',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
                   textDecoration: 'none',
                   flexShrink: 0,
                 }}
               >
-                <PlayCircle size={15} />
-                <span>Watch on YouTube</span>
-                <ExternalLink size={13} />
+                <PlayCircle size={14} />
+                <span>Open on YouTube</span>
+                <ExternalLink size={12} />
               </a>
             </div>
           )}
 
-          {/* Direct PDF Notice (View-Only Protection) */}
           {isPdf && item.pdfUrl && (
-            <div style={{ marginTop: '0.75rem' }}>
-              <p style={{ fontSize: '0.94rem', color: '#374151', lineHeight: 1.65, margin: 0 }}>
+            <div style={{ marginTop: '0.5rem' }}>
+              <p style={{ fontSize: '0.92rem', color: '#334155', lineHeight: 1.65, margin: 0 }}>
                 {item.overview}
               </p>
             </div>
@@ -246,11 +227,11 @@ export default function ExtraInfoDetailView({
         <div
           style={{
             background: '#0F172A',
-            borderRadius: '16px',
+            borderRadius: '12px',
             overflow: 'hidden',
-            marginBottom: '1.5rem',
+            marginBottom: '1.25rem',
             aspectRatio: '16 / 9',
-            border: '1px solid var(--border)',
+            border: '1px solid #E2E8F0',
           }}
         >
           <iframe
@@ -268,8 +249,8 @@ export default function ExtraInfoDetailView({
         <div
           style={{
             background: '#FFFFFF',
-            border: '1px solid var(--border)',
-            borderRadius: '16px',
+            border: '1px solid #E2E8F0',
+            borderRadius: '12px',
             overflow: 'hidden',
             height: '78vh',
           }}
@@ -287,16 +268,16 @@ export default function ExtraInfoDetailView({
         <div
           style={{
             background: '#FFFFFF',
-            border: '1px solid var(--border)',
-            borderRadius: '16px',
+            border: '1px solid #E2E8F0',
+            borderRadius: '12px',
             overflow: 'hidden',
           }}
         >
           <div
             style={{
-              padding: '1rem 1.5rem',
-              background: '#FAF9FE',
-              borderBottom: '1px solid var(--border)',
+              padding: '0.95rem 1.5rem',
+              background: '#FAFAFC',
+              borderBottom: '1px solid #E2E8F0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -304,45 +285,63 @@ export default function ExtraInfoDetailView({
               gap: '0.75rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-main)' }}>
-              <FileText size={17} style={{ color: 'var(--primary)' }} />
-              <span>Full Video Transcript</span>
-              <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                ({(item.body?.length || 0).toLocaleString()} chars)
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.9rem', fontWeight: 700, color: '#0F172A' }}>
+              <FileText size={16} style={{ color: 'var(--primary)' }} />
+              <span>Lecture Transcript</span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setShowTimestamps((v) => !v)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.32rem',
+                  padding: '0.38rem 0.68rem',
+                  borderRadius: '7px',
+                  border: '1px solid #E2E8F0',
+                  background: showTimestamps ? '#F5F3FF' : '#FFFFFF',
+                  color: showTimestamps ? 'var(--primary)' : '#475569',
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                <Clock size={12} />
+                <span>{showTimestamps ? 'Hide Timestamps' : 'Show Timestamps'}</span>
+              </button>
+
               <div style={{ position: 'relative' }}>
-                <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8' }} />
                 <input
                   type="text"
                   value={transcriptSearch}
                   onChange={(e) => setTranscriptSearch(e.target.value)}
-                  placeholder="Search inside transcript..."
+                  placeholder="Search transcript..."
                   style={{
-                    padding: '0.4rem 0.75rem 0.4rem 2rem',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border)',
-                    fontSize: '0.8rem',
+                    padding: '0.38rem 0.75rem 0.38rem 1.9rem',
+                    borderRadius: '7px',
+                    border: '1px solid #E2E8F0',
+                    fontSize: '0.78rem',
                     background: '#FFFFFF',
                     outline: 'none',
-                    width: '210px',
+                    width: '200px',
                   }}
                 />
               </div>
             </div>
           </div>
 
-          <div style={{ padding: '1.5rem 1.75rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <div style={{ padding: '1.6rem 2rem', maxWidth: '80ch', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {paragraphs.length > 0 ? (
               paragraphs.map((p, i) => (
-                <p key={i} style={{ fontSize: '0.92rem', color: '#2B2D3A', lineHeight: 1.75, margin: 0 }}>
+                <p key={i} style={{ fontSize: '0.935rem', color: '#1F2937', lineHeight: 1.75, margin: 0 }}>
                   {p}
                 </p>
               ))
             ) : (
-              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)', fontSize: '0.88rem' }}>
+              <div style={{ textAlign: 'center', padding: '2rem', color: '#64748B', fontSize: '0.88rem' }}>
                 No transcript passages match &ldquo;{transcriptSearch}&rdquo;.
               </div>
             )}

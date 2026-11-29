@@ -164,8 +164,9 @@ export default function ProtocolDetailView({
             ))}
           </div>
           {protocol.doseEscalationNote && (
-            <p style={{ marginTop: '1rem', fontSize: '0.88rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-              ℹ️ {protocol.doseEscalationNote}
+            <p style={{ marginTop: '1rem', fontSize: '0.86rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Info size={14} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+              <span>{protocol.doseEscalationNote}</span>
             </p>
           )}
         </div>
@@ -232,10 +233,10 @@ export default function ProtocolDetailView({
                 <tbody>
                   {reconTable.map((row: any, idx: number) => (
                     <tr key={idx} style={{ borderBottom: idx < reconTable.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>{row.vial || row.vialSize || '—'}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>{row.water || row.bacWater || '—'}</td>
-                      <td style={{ padding: '0.75rem 1rem' }}>{row.concentration || '—'}</td>
-                      <td style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>{row.reference || row.doseRef || '—'}</td>
+                      <td style={{ padding: '0.75rem 1rem', fontWeight: 600 }}>{row.vial || row.vialSize || '-'}</td>
+                      <td style={{ padding: '0.75rem 1rem' }}>{row.water || row.bacWater || '-'}</td>
+                      <td style={{ padding: '0.75rem 1rem' }}>{row.concentration || '-'}</td>
+                      <td style={{ padding: '0.75rem 1rem', color: 'var(--text-secondary)' }}>{row.reference || row.doseRef || '-'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -244,8 +245,9 @@ export default function ProtocolDetailView({
           )}
 
           {reconNote && (
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginTop: '0.5rem', fontStyle: 'italic' }}>
-              💡 {reconNote}
+            <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginTop: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Lightbulb size={14} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+              <span>{reconNote}</span>
             </p>
           )}
         </div>

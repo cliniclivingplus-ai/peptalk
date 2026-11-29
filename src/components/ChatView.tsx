@@ -523,7 +523,10 @@ export default function ChatView({
                                 justifyContent: 'space-between',
                               }}
                             >
-                              <span>🧠 Clinical Reasoning & Intent Analysis</span>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                                <Brain size={14} style={{ color: 'var(--primary)' }} />
+                                <span>Clinical Reasoning & Intent Analysis</span>
+                              </span>
                               <span style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: 500 }}>(Click to view)</span>
                             </summary>
                             <div

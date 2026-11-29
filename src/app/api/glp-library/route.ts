@@ -24,25 +24,28 @@ export async function GET(req: NextRequest) {
   if (bookId) {
     const book = getGlpBook(bookId);
     if (!book) {
-      return NextResponse.json({ error: 'NOT_FOUND', message: 'GLP-1 book not found.' }, { status: 404 });
+      return NextResponse.json({ error: 'NOT_FOUND', message: 'GLP-1 reference not found.' }, { status: 404 });
     }
     return NextResponse.json({ book });
   }
 
-  // Return lightweight book list summary if no bookId specified
   const books = getGlpBooks().map((b) => ({
     id: b.id,
     title: b.title,
     shortTitle: b.shortTitle,
     author: b.author,
+    credentials: b.credentials,
     overview: b.overview,
     chars: b.chars,
     chapterCount: b.chapters.length,
     chapters: b.chapters.map((c) => ({
       index: c.index,
+      label: c.label,
       title: c.title,
+      subtitle: c.subtitle,
       category: c.category,
       chars: c.chars,
+      readMinutes: c.readMinutes,
       excerpt: c.excerpt,
     })),
   }));

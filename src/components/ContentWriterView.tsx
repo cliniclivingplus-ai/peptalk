@@ -310,7 +310,7 @@ export default function ContentWriterView({ apiKey, onOpenApiKey }: ContentWrite
             <span>Content Studio</span>
           </h1>
           <p className="page-subtitle">
-            Drop in any rough idea — every draft, refinement, and chat reply is saved below so you can compare versions and polish until it&apos;s ready to publish.
+            Enter a clinical or educational topic below. Every draft, revision, and discussion turn is preserved in your version history.
           </p>
         </div>
 
@@ -608,39 +608,30 @@ export default function ContentWriterView({ apiKey, onOpenApiKey }: ContentWrite
         {/* Generate Button */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
           <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Every new draft or refinement is saved below — earlier versions are never overwritten.
+            All drafts and revisions are retained in your history below.
           </span>
 
           <button
             type="button"
             disabled={!activeProject.idea.trim() || isLoading}
             onClick={() => runAction('generate')}
+            className="btn btn-primary"
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.72rem 1.4rem',
-              borderRadius: '11px',
-              background: !activeProject.idea.trim() || isLoading
-                ? '#C4B5FD'
-                : 'linear-gradient(135deg, #7F66FF 0%, #583EDB 100%)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '0.9rem',
-              fontWeight: 700,
+              padding: '0.62rem 1.25rem',
+              fontSize: '0.86rem',
+              opacity: !activeProject.idea.trim() || isLoading ? 0.55 : 1,
               cursor: !activeProject.idea.trim() || isLoading ? 'not-allowed' : 'pointer',
-              boxShadow: '0 6px 18px rgba(127, 102, 255, 0.28)',
             }}
           >
             {isLoading ? (
               <>
-                <RefreshCw size={16} className="spin-slow" />
-                <span>Researching &amp; Writing...</span>
+                <RefreshCw size={15} className="spin-slow" />
+                <span>Generating Draft...</span>
               </>
             ) : (
               <>
-                <Sparkles size={16} />
-                <span>{activeProject.entries.length > 0 ? 'Generate Another Version' : 'Generate Content'}</span>
+                <PenTool size={15} />
+                <span>{activeProject.entries.length > 0 ? 'Generate New Version' : 'Generate Draft'}</span>
               </>
             )}
           </button>

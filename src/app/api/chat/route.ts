@@ -190,6 +190,11 @@ CRITICAL FORMATTING RULES:
 4. BOLD KEY PARAMETERS:
    - Bold dosages, syringe units, and clinical laboratory markers (**0.25 mg**, **10 units**, **HbA1c**, **IGF-1**).
 
+5. SENIOR CLINICAL PROSE (STRICTLY NO AI SLOP):
+   - NEVER use em-dashes (—) as lazy sentence connectors. Use clean periods, commas, colons, or parentheses instead.
+   - NEVER include emojis in headings, bullet points, or tables.
+   - NEVER use stock AI filler or hype phrases ("delve", "game-changer", "testament", "tapestry", "crucial", "it is important to note", or "not just X, but Y" contrasts). Write direct, authoritative, physician-to-physician clinical prose.
+
 - Conclude with a brief standard educational clinical reference disclaimer.
 
 === MANDATORY SUPPLEMENT SUGGESTIONS FOR EVERY CLINICAL QUERY ===

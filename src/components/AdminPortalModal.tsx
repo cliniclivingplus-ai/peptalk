@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Building2,
   Calendar,
+  Clock,
   Zap,
   Eye,
   EyeOff,
@@ -817,7 +818,8 @@ export default function AdminPortalModal({
                         {weeklyAccess?.weekLabel || 'Active Week'}
                       </div>
                       <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.2rem 0.6rem', background: '#ECFDF5', color: '#047857', borderRadius: '9999px', fontSize: '0.72rem', fontWeight: 700, border: '1px solid #A7F3D0' }}>
-                        <span>🕒 Auto-Rotation: Every Sun 11:30 PM</span>
+                        <Clock size={12} />
+                        <span>Auto-Rotation: Every Sun 11:30 PM</span>
                       </div>
                     </div>
                     <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#111116', margin: 0 }}>
@@ -1337,7 +1339,7 @@ export default function AdminPortalModal({
                                 display: 'inline-block',
                                 userSelect: 'all'
                               }}>
-                                {staff.currentPassword || weeklyAccess?.currentPassword || '—'}
+                                {staff.currentPassword || weeklyAccess?.currentPassword || '-'}
                               </code>
 
                               {/* 1-Click Copy */}

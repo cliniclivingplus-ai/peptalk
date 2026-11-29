@@ -2,9 +2,12 @@ import glpLibraryData from './data/glpLibrary.json';
 
 export interface GlpChapter {
   index: number;
+  label: string;
   title: string;
+  subtitle: string;
   category: string;
   chars: number;
+  readMinutes: number;
   excerpt: string;
   keywords?: string;
   text: string;
@@ -15,6 +18,7 @@ export interface GlpBook {
   title: string;
   shortTitle: string;
   author: string;
+  credentials?: string;
   sourceFile: string;
   overview: string;
   chars: number;
@@ -27,6 +31,7 @@ export interface GlpPassage {
   shortTitle: string;
   author: string;
   chapterIndex: number;
+  chapterLabel: string;
   chapter: string;
   category: string;
   text: string;
@@ -69,11 +74,12 @@ export function getGlpPassages(): GlpPassage[] {
             shortTitle: book.shortTitle || book.title,
             author: book.author,
             chapterIndex: ch.index,
+            chapterLabel: ch.label || `Chapter ${ch.index + 1}`,
             chapter: ch.title,
             category: ch.category,
             text,
             lower: text.toLowerCase(),
-            chapterLower: `${ch.title} ${ch.category}`.toLowerCase(),
+            chapterLower: `${ch.label || ''} ${ch.title} ${ch.subtitle || ''} ${ch.category}`.toLowerCase(),
           });
         }
         buf = '';
@@ -131,14 +137,12 @@ export function searchGlpPassages(
     let score = 0;
     let distinctSpecificHits = 0;
 
-    // Exact multi-word query phrase match
     if (cleanQuery.length > 5 && p.chapterLower.includes(cleanQuery)) {
       score += 55;
     } else if (cleanQuery.length > 5 && p.lower.includes(cleanQuery)) {
       score += 40;
     }
 
-    // Score specific user tokens heavily so topic-specific questions (e.g. muscle loss, protein, constipation, stopping, menopause) hit exact chapters
     for (const tok of specificTokens) {
       let matched = false;
       if (p.chapterLower.includes(tok)) {
@@ -152,12 +156,10 @@ export function searchGlpPassages(
       if (matched) distinctSpecificHits++;
     }
 
-    // Distinct specific token synergy bonus
     if (distinctSpecificHits >= 2) {
       score += distinctSpecificHits * 16;
     }
 
-    // Score expanded / alias tokens
     for (const tok of expandedTokens) {
       if (GENERIC_GLP_TOKENS.has(tok)) {
         if (p.chapterLower.includes(tok)) score += 6;
@@ -168,12 +170,11 @@ export function searchGlpPassages(
       }
     }
 
-    // If user asks a broad overview query like "tell me about glp-1" with no extra specific tokens, prioritize foundational pharmacology/FAQ chapters
     if (isGlpQuery && specificTokens.length === 0) {
       if (
         p.chapterLower.includes('enter glp-1') ||
         p.chapterLower.includes('how glp-1s reverse') ||
-        p.chapterLower.includes('exploring the formulations') ||
+        p.chapterLower.includes('formulations') ||
         p.chapterLower.includes('understanding weight-loss medications') ||
         p.chapterLower.includes('discovery & mechanisms')
       ) {
@@ -188,7 +189,6 @@ export function searchGlpPassages(
 
   scored.sort((a, b) => b.score - a.score);
 
-  // Diversify across chapters and books so PepTalk synthesizes multiple medical perspectives
   const selected: Array<{ title: string; score: number; text: string; bookId: string }> = [];
   const chapterCounts = new Map<string, number>();
   const bookCounts = new Map<string, number>();
@@ -198,21 +198,21 @@ export function searchGlpPassages(
     const chUsed = chapterCounts.get(chKey) || 0;
     const bkUsed = bookCounts.get(item.passage.bookId) || 0;
 
-    if (chUsed >= 2) continue; // Max 2 passages from the exact same chapter
-    if (bkUsed >= 3 && scored.length > maxResults * 3) continue; // Encourage multi-book synthesis when available
+    if (chUsed >= 2) continue;
+    if (bkUsed >= 3 && scored.length > maxResults * 3) continue;
 
     chapterCounts.set(chKey, chUsed + 1);
     bookCounts.set(item.passage.bookId, bkUsed + 1);
 
-    const partSuffix = chUsed > 0 ? ` (Part ${chUsed + 1})` : '';
+    const partSuffix = chUsed > 0 ? ` (Section ${chUsed + 1})` : '';
     selected.push({
-      title: `GLP-1 Library: ${item.passage.shortTitle} — ${item.passage.chapter}${partSuffix}`,
+      title: `${item.passage.shortTitle} · ${item.passage.chapterLabel}: ${item.passage.chapter}${partSuffix}`,
       score: item.score,
       bookId: item.passage.bookId,
       text: [
         `GLP-1 Clinical Book Reference: "${item.passage.bookTitle}"`,
         `Author: ${item.passage.author}`,
-        `Chapter: ${item.passage.chapter} [${item.passage.category}]`,
+        `Chapter: ${item.passage.chapterLabel} (${item.passage.chapter}) [${item.passage.category}]`,
         `Clinical Excerpt:\n${item.passage.text}`,
       ].join('\n'),
     });

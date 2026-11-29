@@ -2,7 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { Compound, KbTabType } from '@/types';
-import { Search } from 'lucide-react';
+import { Search, BookOpen, ArrowRight } from 'lucide-react';
 
 interface KnowledgeBaseViewProps {
   corePeptides: Compound[];
@@ -19,6 +19,16 @@ interface KnowledgeBaseViewProps {
   onSelectCompound: (c: Compound) => void;
 }
 
+function cleanCardPreview(raw: string): string {
+  return raw
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/\[\d{2}:\d{2}:\d{2}\]/g, '')
+    .replace(/\*\*Source URL:\*\*[^\n]*/gi, '')
+    .replace(/\b(um|uh)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 export default function KnowledgeBaseView({
   corePeptides,
   vaultItems,
@@ -33,7 +43,6 @@ export default function KnowledgeBaseView({
   onSearchChange,
   onSelectCompound,
 }: KnowledgeBaseViewProps) {
-
   const activeDataset = useMemo(() => {
     if (activeTab === 'core') return corePeptides;
     if (activeTab === 'vault_peptide') return vaultItems.filter((i) => i.kind === 'peptide');
@@ -87,7 +96,7 @@ export default function KnowledgeBaseView({
         <div>
           <h1 className="page-title">Knowledge Base</h1>
           <p className="page-subtitle">
-            Curated peptide monographs, full clinical mechanisms, reconstitution guidelines, and research papers extracted from PepPal.
+            Structured peptide monographs, incretin pharmacology texts, reconstitution parameters, and clinical reference material.
           </p>
         </div>
       </div>
@@ -166,7 +175,7 @@ export default function KnowledgeBaseView({
           type="text"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={`Search across ${activeDataset.length} entries...`}
+          placeholder={`Search ${activeDataset.length} entries...`}
           className="search-input-field"
         />
       </div>
@@ -179,10 +188,10 @@ export default function KnowledgeBaseView({
           }}
           style={{
             marginBottom: '1rem',
-            padding: '0.75rem 1.1rem',
-            borderRadius: '12px',
-            background: '#F5F3FF',
-            border: '1px solid #DDD6FE',
+            padding: '0.72rem 1.05rem',
+            borderRadius: '10px',
+            background: '#F8FAFC',
+            border: '1px solid #E2E8F0',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -191,11 +200,15 @@ export default function KnowledgeBaseView({
             flexWrap: 'wrap',
           }}
         >
-          <span style={{ fontSize: '0.86rem', fontWeight: 600, color: '#3730A3' }}>
-            📚 <strong>{matchingGlpCountOnOtherTab}</strong> matching clinical chapters & medical books also found in <strong>GLP-1 Information</strong>.
-          </span>
-          <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--primary)' }}>
-            Explore GLP-1 Information →
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.84rem', color: '#334155' }}>
+            <BookOpen size={15} style={{ color: 'var(--primary)', flexShrink: 0 }} />
+            <span>
+              <strong>{matchingGlpCountOnOtherTab}</strong> matching clinical chapters and books available in <strong>GLP-1 Information</strong>.
+            </span>
+          </div>
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+            <span>View GLP-1 Library</span>
+            <ArrowRight size={13} />
           </span>
         </div>
       )}
@@ -221,11 +234,28 @@ export default function KnowledgeBaseView({
       {/* Grid */}
       <div className="compounds-grid">
         {filteredCompounds.map((item, idx) => {
-          const overviewText =
+          const rawOverview =
             item.overview ||
             (item.body
-              ? item.body.split('\n').find((l) => l.trim().length > 25) || item.body.slice(0, 120)
-              : 'Complete clinical peptide monograph, dosing parameters, and research context.');
+              ? item.body.split('\n').find((l) => l.trim().length > 25) || item.body.slice(0, 140)
+              : 'Clinical peptide monograph, dosing parameters, and research context.');
+
+          const overviewText = cleanCardPreview(rawOverview);
+
+          const ctaLabel =
+            item.kind === 'guide'
+              ? 'Read Guide'
+              : item.kind === 'goal'
+              ? 'View Pathway'
+              : item.kind === 'glp_book'
+              ? item.category === 'Clinical Books'
+                ? 'Open Book'
+                : 'Read Chapter'
+              : item.kind === 'extra_info'
+              ? item.pdfUrl
+                ? 'Open PDF'
+                : 'Open Lecture'
+              : 'View Monograph';
 
           return (
             <div
@@ -238,20 +268,19 @@ export default function KnowledgeBaseView({
               <p className="compound-item-overview">{overviewText}</p>
               <div className="compound-item-footer">
                 <span className="badge-tag">{item.category}</span>
-                <span style={{ marginLeft: 'auto', color: 'var(--primary)', fontWeight: 700, fontSize: '0.88rem' }}>
-                  {item.kind === 'guide'
-                    ? 'Read Full Guide →'
-                    : item.kind === 'goal'
-                    ? 'View Goal Stack →'
-                    : item.kind === 'glp_book'
-                    ? item.category === 'Complete Clinical Books'
-                      ? 'Open Full Book →'
-                      : 'Read GLP-1 Chapter →'
-                    : item.kind === 'extra_info'
-                    ? item.pdfUrl
-                      ? 'Open PDF →'
-                      : 'Watch & Read Transcript →'
-                    : 'View Monograph →'}
+                <span
+                  style={{
+                    marginLeft: 'auto',
+                    color: 'var(--primary)',
+                    fontWeight: 700,
+                    fontSize: '0.84rem',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.28rem',
+                  }}
+                >
+                  <span>{ctaLabel}</span>
+                  <ArrowRight size={13} />
                 </span>
               </div>
             </div>

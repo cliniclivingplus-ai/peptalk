@@ -138,6 +138,12 @@ Your job is to take a content writer's raw idea and turn it into publication-rea
    - 2–3 quick tips on how to phrase sensitive medical claims safely (avoiding guaranteed cure language while staying persuasive).
    - Suggested Call-to-Action (CTA) and, if relevant, SEO keywords or hashtags.
 
+4. **Strict Anti-AI-Slop Writing Standard:**
+   - Write like a seasoned human medical editor, never like generic AI output.
+   - Do NOT scatter em-dashes (—) across sentences or titles; use clean commas, colons, or periods.
+   - Avoid stock AI clichés ("delve", "game-changer", "unlock", "realm", "tapestry", "testament", "not just X, it's Y").
+   - Do not put emojis in section headers unless the user explicitly asks for social media emojis.
+
 === INTERNAL PEPTALK KNOWLEDGE BASE ===
 ${internalContext}
 

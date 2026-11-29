@@ -47,7 +47,7 @@ function getCompoundSummary(c: Compound) {
     c.mechanismOfAction ||
     c.mechanism ||
     extractField(c, /2\s*[·•-]\s*FUNCTION\s*&\s*MECHANISM\s*\n([^\n]+)/i) ||
-    '—';
+    '-';
 
   const route =
     extractField(c, /PRIMARY ROUTE\s+([^\n]+)/i) ||
@@ -58,7 +58,7 @@ function getCompoundSummary(c: Compound) {
     c.halfLife ||
     c.storage?.halfLife ||
     extractField(c, /HALF-LIFE\s+([^\n]+)/i) ||
-    '—';
+    '-';
 
   const dosing =
     c.dosageRanges ||

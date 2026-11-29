@@ -517,7 +517,10 @@ export default function Home() {
               )}
               <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
                 {currentView === 'knowledge' && 'Peptide & Vault Monograph Library'}
-                {currentView === 'compound_detail' && (selectedCompound?.name || 'Compound Monograph')}
+                {currentView === 'compound_detail' &&
+                  (selectedCompound?.kind === 'glp_book'
+                    ? `GLP-1 Reference · ${selectedCompound.bookShortTitle || selectedCompound.name}`
+                    : selectedCompound?.name || 'Compound Monograph')}
                 {currentView === 'protocols' && 'Vetted Clinical Protocols'}
                 {currentView === 'protocol_detail' && (selectedProtocol?.name || 'Protocol Guidelines')}
                 {currentView === 'classroom' && 'Masterclass Classroom'}
@@ -602,7 +605,7 @@ export default function Home() {
                 onBack={() => setCurrentView('knowledge')}
                 onAskAi={(topic) => {
                   setChatPrompt(
-                    `Drawing from the PepTalk GLP-1 Clinical Library and internal peptide protocols, provide a comprehensive, actionable clinical breakdown on: ${topic} — including mechanisms, dosing/titration nuances, nutrition & lean-mass protection, side-effect troubleshooting, and safety considerations.`
+                    `Drawing from the PepTalk GLP-1 Clinical Library and internal peptide protocols, provide a comprehensive, actionable clinical breakdown on ${topic}, covering mechanisms, dosing and titration nuances, nutrition and lean-mass protection, side-effect management, and safety considerations.`
                   );
                   setCurrentView('chat');
                   pushHistory({ view: 'chat' });

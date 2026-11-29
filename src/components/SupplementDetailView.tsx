@@ -9,7 +9,7 @@ import {
   Syringe,
   AlertTriangle,
   ShieldAlert,
-  Sparkles,
+  MessageSquare,
 } from 'lucide-react';
 
 interface SupplementDetailViewProps {
@@ -206,23 +206,11 @@ export default function SupplementDetailView({
           <button
             type="button"
             onClick={() => onAskAi(supplement.name)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.48rem 0.95rem',
-              borderRadius: '10px',
-              background: 'linear-gradient(135deg, #7F66FF 0%, #583EDB 100%)',
-              color: '#FFFFFF',
-              border: 'none',
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(127, 102, 255, 0.25)',
-            }}
+            className="btn btn-primary"
+            style={{ fontSize: '0.82rem', padding: '0.44rem 0.9rem' }}
           >
-            <Sparkles size={14} />
-            <span>Ask AI about {supplement.name}</span>
+            <MessageSquare size={14} />
+            <span>Ask PepTalk</span>
           </button>
         )}
       </div>
@@ -402,7 +390,7 @@ export default function SupplementDetailView({
                     Form
                   </span>
                   <span style={{ fontSize: '0.86rem', color: 'var(--text-main)', fontWeight: 700, textAlign: 'right' }}>
-                    {parsed.form || '—'}
+                    {parsed.form || '-'}
                   </span>
                 </div>
 

@@ -2,93 +2,281 @@ import { Compound } from "@/types";
 
 export const clinicalGuides: Compound[] = [
   {
-    "id": "peptides-for-dummies",
-    "kind": "guide",
-    "name": "Peptides for Dummies",
-    "fullName": "Peptides for Dummies",
-    "category": "Foundations & Primer",
-    "overview": "**Source URL:** https://peppal.io/guides/peptides-for-dummies",
-    "body": "# Peptides for Dummies\r\n\r\n**Source URL:** https://peppal.io/guides/peptides-for-dummies  \r\n**Scraped At:** 2026-11-07  \r\n\r\nResearch compound primer · 2025\r\nPeptides\r\nfor Dummies\r\nEverything you actually need to know about peptides — what they are, how they work, and why researchers worldwide are paying close attention.\r\nTry PepPal AI\r\nBrowse Iron Biolabs\r\nScroll to learn\r\n// 01 — The Basics\r\nWhat are\r\npeptides?\r\n//\r\n01\r\nThe Simple Definition\r\nPeptides are short chains of amino acids — the same building blocks that make up proteins. If a protein is a novel, a peptide is a sentence. Small, targeted, precise.\r\n//\r\n02\r\nThey Already Exist In You\r\nYour body produces peptides naturally. Hormones like insulin, signaling molecules like IGF-1, and even your immune response all rely on endogenous peptides to function.\r\n//\r\n03\r\nWhy Researchers Care\r\nUnlike small-molecule drugs, peptides can be engineered to bind highly specific receptors — meaning researchers can study targeted biological pathways with much greater precision.\r\n//\r\n04\r\nResearch Compounds\r\nPeptides found at suppliers like Iron Biolabs are sold strictly for in-vitro and laboratory research use only — not for human or veterinary use. Science first, always.\r\n// 02 — Categories\r\nThe main\r\nclasses\r\nGH Secretagogues\r\nCompounds that signal the pituitary to secrete growth hormone. Studied for body composition, recovery, and metabolic research.\r\nCJC-1295\r\nIpamorelin\r\nTesamorelin\r\nGHRP-6\r\nHealing & Repair\r\nBody-protective and tissue-regenerating peptides used in wound healing, gut lining, tendon, and anti-inflammatory research.\r\nBPC-157\r\nTB-500\r\nKPV\r\nGHK-Cu\r\nCognitive & Neuro\r\nNootropic peptides studied for neuroprotection, BDNF expression, focus, and cognitive function in preclinical models.\r\nSemax\r\nDihexa\r\nSelank\r\nMOTS-c\r\nMetabolic\r\nCompounds targeting fat oxidation, mitochondrial biogenesis, and insulin sensitivity pathways in metabolic research models.\r\nRetatrutide\r\nMOTS-c\r\n5-Amino-1MQ\r\nPerformance\r\nStudied for endurance, red blood cell production, muscle fiber adaptation, and mitochondrial density in exercise research.\r\nEpitalon\r\nIGF-1 LR3\r\nMGF\r\nSleep & Recovery\r\nPeptides that interface with circadian rhythm pathways, delta wave sleep, and HGH pulse amplification during rest cycles.\r\nDSIP\r\nEpitalon\r\nCJC-1295\r\n// 03 — Mechanism\r\nHow they\r\nwork\r\n0\r\n1\r\nStep 01\r\nReceptor Binding\r\nPeptides are engineered (or identified) to bind specific receptor types — GHRH receptors, GHS-R1a, melanocortin receptors, etc. — with high affinity.\r\n0\r\n2\r\nStep 02\r\nSignal Cascade\r\nBinding triggers intracellular signaling — cAMP, mTOR, JAK/STAT, or MAPK pathways — amplifying a biological response downstream.\r\n0\r\n3\r\nStep 03\r\nBiological Effect\r\nThe cascade produces measurable outputs: GH pulse, IGF-1 elevation, collagen synthesis, BDNF release, anti-inflammatory cytokine shifts, and more.\r\n0\r\n4\r\nStep 04\r\nShort Half-Life\r\nMost peptides degrade rapidly via peptidases. This is why administration route (SubQ, IM, intranasal) and timing matter in research protocols.\r\n// 04 — Essential Knowledge\r\nWhat every\r\nresearcher\r\nneeds to know\r\nLyophilized = Freeze-Dried\r\nMost peptides ship as a lyophilized powder. Reconstitute with bacteriostatic water (BAC water) and store refrigerated after mixing.\r\nPurity & Testing\r\nAlways source from suppliers who provide third-party COAs (certificates of analysis). HPLC purity ≥98% is the standard benchmark for research-grade compounds.\r\nResearch Use Only\r\nResearch peptides are not approved by the FDA for human consumption. All use is strictly for in-vitro and laboratory purposes only.\r\nCold Chain Matters\r\nPeptides degrade at room temperature over time. Keep unreconstituted vials cool and dark. Reconstituted peptides typically last 4–6 weeks refrigerated.\r\nStacking Logic\r\nCombinations like GHRH + GHS (e.g., CJC-1295 + Ipamorelin) produce synergistic GH pulses. Understanding receptor classes prevents redundant or antagonistic stacks.\r\nUse AI to Go Deeper\r\nPeptide research is complex. PepPal is an AI assistant trained on peptide pharmacology — get instant answers on mechanisms, stacks, half-lives, and more.\r\n// 05 — Go Deeper\r\nReady to\r\nresearch?\r\nPEPPAL.IO\r\nYour AI peptide researcher\r\nPepPal gives you instant answers on peptide mechanisms, dosing protocols, stacking logic, half-lives, and research literature — all in one place.\r\nLaunch PepPal\r\nIRONBIOLABS.COM\r\nPremium research peptides\r\nIron Biolabs supplies high-purity, third-party tested research peptides for scientists and labs who refuse to compromise on quality.\r\nShop Iron Biolabs\r\nFor research use only.\r\nAll products and information on this page are intended strictly for in-vitro and laboratory research purposes. Not for human or veterinary use. These statements have not been evaluated by the FDA. Always comply with applicable laws and regulations.",
-    "source": "peppal.io/guides/peptides-for-dummies"
+    id: "peptides-for-dummies",
+    kind: "guide",
+    name: "Foundations of Clinical Peptide Pharmacology",
+    fullName: "Receptor Classes, Signal Cascades, Cold-Chain Handling & Stacking Principles",
+    category: "Foundations & Primer",
+    overview:
+      "Core primer covering peptide biochemistry, major therapeutic classes (GH secretagogues, tissue repair, metabolic incretins, nootropics), receptor signaling kinetics, lyophilization, and purity verification.",
+    body: `## 1. Core Biochemistry & Definitions
+
+Peptides are short chains of amino acids linked by peptide bonds (typically 2 to 50 amino acids). Endogenous signaling molecules such as insulin, GLP-1, GHRH, and thymic factors act as targeted ligands for cell-surface receptors, regulating metabolic, endocrine, immune, and regenerative pathways with high receptor specificity.
+
+### Key Pharmacological Classes
+
+| Class | Primary Mechanism | Representative Compounds |
+|---|---|---|
+| **Incretin & Metabolic Agonists** | GLP-1, GIP, glucagon, and amylin receptor agonism for glycemic control, satiety, and visceral fat reduction | Semaglutide, Tirzepatide, Retatrutide, Cagrilintide, MOTS-c |
+| **GH Axis Secretagogues** | Pituitary GHRH and GHS-R1a stimulation preserving physiological pulsatile GH secretion | CJC-1295 (No DAC), Ipamorelin, Tesamorelin, Sermorelin |
+| **Tissue Repair & Cytoprotection** | Angiogenesis, fibroblast migration, nitric oxide modulation, and NF-kB downregulation | BPC-157, TB-500 (Thymosin Beta-4), KPV, GHK-Cu |
+| **Cognitive & Neurotrophic** | BDNF/NGF upregulation, melanocortin and GABAergic modulation | Semax, Selank, Dihexa, Cerebrolysin |
+| **Sleep & Circadian Regulation** | Pineal melatonin rhythm restoration and slow-wave sleep architecture support | Epitalon, DSIP |
+
+## 2. Receptor Signaling & Pharmacokinetics
+
+1. **Receptor Binding:** Engineered or endogenous peptides bind target G-protein-coupled receptors (GPCRs) or growth-factor receptors with nanomolar affinity.
+2. **Intracellular Cascade:** Receptor activation triggers downstream second messengers (cAMP, PKA, PI3K/Akt, MAPK, or JAK/STAT pathways).
+3. **Proteolytic Clearance:** Native peptides are rapidly cleaved by dipeptidyl peptidase-4 (DPP-4) and neutral endopeptidases. Structural modifications (such as fatty-acid acylation for albumin binding in semaglutide/tirzepatide or D-amino acid substitutions in ipamorelin) extend plasma half-life from minutes to hours or days.
+
+## 3. Clinical Handling & Preparation Standards
+
+- **Lyophilized Stability:** Freeze-dried peptides remain stable stored cold and protected from UV light prior to reconstitution.
+- **Bacteriostatic Diluent:** Reconstitute injectable multi-dose vials using sterile bacteriostatic water (0.9% benzyl alcohol) injected gently down the glass wall without shaking or foaming.
+- **Cold-Chain Storage:** Store reconstituted solutions refrigerated at 2°C to 8°C and discard after the protocol's validated stability window (typically 28 days).
+- **Analytical Verification:** Pharmaceutical and research standards require third-party HPLC purity verification (≥98%) alongside mass spectrometry identity confirmation and endotoxin screening.`,
+    source: "PepTalk Clinical Curriculum",
   },
   {
-    "id": "top-10-peptides",
-    "kind": "guide",
-    "name": "Top 10 Research Peptides",
-    "fullName": "Top 10 Research Peptides",
-    "category": "Clinical Overviews",
-    "overview": "**Source URL:** https://peppal.io/top10peptides",
-    "body": "# Top 10 Research Peptides\r\n\r\n**Source URL:** https://peppal.io/top10peptides  \r\n**Scraped At:** 2026-11-07  \r\n\r\nCurated · 2026 Edition\r\nThe\r\nTop 10\r\nPeptides\r\nThe most-researched, most-talked-about peptides in 2026 — distilled, ranked, and explained. Tap any to expand, ask PepPal anything, or source from a trusted research lab.\r\nExplore the list\r\nTalk to PepPal\r\nScroll\r\nTrusted Research Source\r\nAll 10 peptides available at Iron Biolabs\r\nResearch-grade purity. Independent COA. Fast US shipping.\r\nVisit Iron Biolabs\r\nThe Definitive List\r\nRanked, researched, and ready to explore\r\nTap a peptide to dive into its mechanism, research contexts, and CTA links to PepPal or a trusted research source.\r\nNo.\r\n01\r\nMetabolic\r\nGLP-3RT\r\nRetatrutide (Triple Agonist GLP-1 / GIP / Glucagon)\r\nThe triple-agonist redefining body composition research.\r\nNo.\r\n02\r\nAnti-Inflammatory\r\nKPV\r\nLysine-Proline-Valine Tripeptide\r\nA tiny tripeptide with outsized anti-inflammatory potential.\r\nNo.\r\n03\r\nRecovery\r\nTB-500\r\nThymosin Beta-4 Fragment\r\nWhole-body repair signaling at the cellular level.\r\nNo.\r\n04\r\nRecovery\r\nBPC-157\r\nBody Protection Compound-157\r\nThe gold standard of regenerative peptide research.\r\nNo.\r\n05\r\nPigmentation\r\nMT-2\r\nMelanotan II\r\nA melanocortin agonist studied for pigmentation pathways.\r\nNo.\r\n06\r\nSkin & Hair\r\nGHK-Cu\r\nCopper Tripeptide-1\r\nThe copper peptide reshaping skin, hair, and aging research.\r\nNo.\r\n07\r\nLongevity\r\nNAD+\r\nNicotinamide Adenine Dinucleotide\r\nThe mitochondrial coenzyme at the center of longevity science.\r\nNo.\r\n08\r\nMitochondrial\r\nMOTs-C\r\nMitochondrial Open Reading Frame of the 12S rRNA-c\r\nA mitochondrial-derived peptide for metabolic resilience.\r\nNo.\r\n09\r\nNootropic\r\nSelank\r\nSelank (Heptapeptide Anxiolytic)\r\nA Russian-developed anxiolytic nootropic peptide.\r\nNo.\r\n10\r\nNootropic\r\nSemax\r\nSemax (ACTH 4-10 Analog)\r\nA nootropic peptide for focus, BDNF, and neuroprotection.\r\nHonorable Mention\r\nGrowth Hormone\r\nCJC-1295 + Ipamorelin\r\nPre-Blended GH Secretagogue Stack\r\nThe classic dual-receptor GH stack — synergistic pulsatile growth hormone release without disrupting natural rhythm.\r\nWhy It Earned a Mention\r\nCJC-1295 (No DAC) is a GHRH analogue while Ipamorelin is a selective ghrelin receptor agonist. Combined, they hit two different points on the GH axis to produce GH pulses larger than either alone — without raising cortisol or prolactin.\r\nKey Properties\r\nSynergistic GH release\r\nPreserves natural pulsatility\r\nImproved sleep & recovery research\r\nBody composition support\r\nAsk PepPal\r\nBuy at Iron Biolabs\r\nYour AI peptide\r\nresearch partner.\r\nAsk PepPal anything about these peptides — dosing literature, mechanisms, stacks, side-effects, or sourcing.\r\nStart chatting with PepPal\r\nAll information on this page is for educational and research purposes only. PepPal is not a medical service and does not provide medical advice. Consult a qualified healthcare provider before making any health decisions.",
-    "source": "peppal.io/guides/top-10-peptides"
+    id: "top-10-peptides",
+    kind: "guide",
+    name: "Top 10 Investigational & Clinical Peptides Overview",
+    fullName: "Comparative Summary of Primary Metabolic, Regenerative, Immune & Cognitive Peptides",
+    category: "Clinical Overviews",
+    overview:
+      "Structured reference comparing the ten most widely studied peptides in metabolic medicine, tissue repair, dermatology, mitochondrial bioenergetics, and neuroprotection.",
+    body: `## Comparative Clinical Matrix
+
+| Rank | Compound | Classification | Primary Pathway & Clinical Context |
+|---|---|---|---|
+| **01** | **Retatrutide (GLP-3RT)** | Metabolic Triple Agonist | Simultaneous GLP-1, GIP, and glucagon receptor agonism; ~24% mean weight reduction at 48 weeks in Phase 2 trials with hepatic fat clearance |
+| **02** | **KPV** | Anti-Inflammatory Tripeptide | C-terminal alpha-MSH fragment (Lys-Pro-Val); inhibits intracellular NF-kB signaling in gut mucosal and dermal inflammation without pigmentary effects |
+| **03** | **TB-500** | Regenerative Peptide | Synthetic Thymosin Beta-4 active region; regulates G-actin sequestration, endothelial cell migration, and tissue remodeling |
+| **04** | **BPC-157** | Cytoprotective Pentadecapeptide | Gastric-derived stable peptide studied in preclinical models for tendon-to-bone healing, angiogenesis, and NSAID-induced mucosal injury repair |
+| **05** | **Melanotan II / PT-141** | Melanocortin Agonists | MC1R/MC4R signaling; PT-141 (bremelanotide) is FDA-approved for central melanocortin-mediated sexual desire |
+| **06** | **GHK-Cu** | Copper Tripeptide-1 | Remodels dermal extracellular matrix, upregulates collagen I/III and glycosaminoglycans, and accelerates wound healing |
+| **07** | **NAD+** | Cellular Coenzyme | Essential redox cofactor for mitochondrial electron transport, sirtuin (SIRT1-7) deacetylases, and PARP DNA repair enzymes |
+| **08** | **MOTS-c** | Mitochondrial-Derived Peptide | 16-amino-acid peptide encoded in 12S rRNA; activates AMPK, enhances skeletal muscle glucose uptake, and supports metabolic homeostasis |
+| **09** | **Selank** | Tuftsin Analog Heptapeptide | Modulates GABA-A receptor allosteric sites and enkephalin degradation; studied for non-sedating anxiolytic activity |
+| **10** | **Semax** | ACTH(4-10) Heptapeptide | Upregulates hippocampal and cortical BDNF/TrkB expression; studied in ischemic stroke recovery and cognitive focus |
+
+## Synergistic Pairing Principle: CJC-1295 (No DAC) + Ipamorelin
+
+Combining a GHRH analog (**CJC-1295 No DAC / Mod GRF 1-29**) with a selective ghrelin mimetic (**Ipamorelin**) stimulates somatotrophs via two complementary GPCR pathways while suppressing somatostatin tone. This produces an amplified, physiological GH pulse without elevating serum cortisol, aldosterone, or prolactin.`,
+    source: "PepTalk Clinical Curriculum",
   },
   {
-    "id": "semax-intranasal-guide",
-    "kind": "guide",
-    "name": "Semax Intranasal Guide",
-    "fullName": "Semax Intranasal Guide",
-    "category": "Administration & Preparation",
-    "overview": "**Source URL:** https://peppal.io/guides/semax-intranasal",
-    "body": "# Semax Intranasal Guide\r\n\r\n**Source URL:** https://peppal.io/guides/semax-intranasal  \r\n**Scraped At:** 2026-11-07  \r\n\r\nQuick Summary\r\nReconstitute one\r\n10mg Semax vial\r\nwith\r\n2ml of bacteriostatic water\r\n, transfer the solution into a\r\n10ml nasal spray bottle\r\n, then top up with\r\n8ml of 0.9% sterile saline\r\n. The result is a 10ml spray at\r\n1mg/ml\r\n— approximately 100mcg per actuation.\r\nWhy This Method\r\nA two-stage process — bac water for preservation, saline for nasal compatibility.\r\nComponent\r\nVolume\r\nPurpose\r\n0.9% Sterile Saline\r\n8ml\r\nPrimary solvent. Isotonic with nasal mucosa, minimises irritation, and is gentle enough for regular nasal use. Bac water alone would irritate the nasal passage.\r\nBacteriostatic Water\r\n2ml\r\nPreservative. Contains 0.9% benzyl alcohol which inhibits bacterial growth and extends shelf life of the reconstituted solution.\r\nTotal Solution\r\n10ml\r\n1mg/ml concentration.\r\nGentle on nasal mucosa, preserved for multi-week use, fills a standard 10ml spray bottle exactly.\r\nWhat You Will Need\r\nSemax 10mg vial (lyophilized)\r\nAvailable from Iron Biolabs. Powder in a 3ml glass vial.\r\n0.9% Sterile Saline — 8ml\r\nStandard sterile saline for injection or irrigation.\r\nBacteriostatic Water — 2ml\r\nFrom Iron Biolabs or pharmacy. Do not substitute with regular sterile water.\r\n10ml Nasal Spray Bottle (empty)\r\nSterile, with a standard actuator pump. Must be 10ml capacity.\r\n2 × 3ml or 5ml Syringes\r\nUse one syringe per solution to avoid cross-contamination.\r\n2 × 18–21g drawing needles\r\nWider gauge for drawing through vial septa. Replace per vial.\r\nAlcohol swabs\r\nFor cleaning vial septa and the spray bottle opening.\r\nClean, flat surface\r\nWipe down your workspace with an alcohol swab first.\r\nHygiene is critical.\r\nWash hands thoroughly, work on a clean surface, and never touch needle tips or vial septa with bare fingers. Contaminated reconstituted peptides can cause infection.\r\nStep-by-Step Reconstitution\r\n1\r\nPrepare Your Workspace\r\n•\r\nWash your hands thoroughly with soap and water for at least 20 seconds.\r\n•\r\nWipe your work surface with an alcohol swab and allow to dry.\r\n•\r\nLay out all materials: Semax vial, saline, bac water, syringes, needles, swabs, and the empty spray bottle.\r\n•\r\nRemove the plastic cap from the Semax vial to expose the rubber septum. Do not remove the septum.\r\n2\r\nClean All Septa\r\n•\r\nWipe the rubber septum on the Semax vial with a fresh alcohol swab.\r\n•\r\nWipe the septum on your saline vial or ampoule with a fresh alcohol swab.\r\n•\r\nWipe the septum on your bacteriostatic water vial with a fresh alcohol swab.\r\n•\r\nAllow all septa to air dry for 10–15 seconds before inserting any needle.\r\n3\r\nDraw Up the Bacteriostatic Water (2ml)\r\n•\r\nAttach a drawing needle to your 3ml syringe.\r\n•\r\nDraw up exactly 2ml of bacteriostatic water into the syringe.\r\n•\r\nRemove air bubbles by gently tapping the syringe and pushing the plunger until a small drop appears at the needle tip.\r\n4\r\nReconstitute the Semax Vial\r\n•\r\nInsert the needle into the Semax vial and slowly inject the bac water down the inner wall — do not aim directly at the powder. Slow injection prevents foaming and protein degradation.\r\n•\r\nDo not shake. Gently swirl or roll the vial between your palms until the powder is fully dissolved (1–2 minutes if needed).\r\n•\r\nThe solution should be clear and colourless. Do not use if cloudy, discoloured, or contains visible particles.\r\n5\r\nTransfer to the Spray Bottle\r\n•\r\nInsert the needle back into the Semax vial and draw out the full 2ml of reconstituted solution.\r\n•\r\nRemove the actuator pump from your 10ml nasal spray bottle.\r\n•\r\nInject the 2ml of reconstituted Semax into the empty 10ml nasal spray bottle.\r\n6\r\nTop Up with 8ml of Saline\r\n•\r\nDraw up 8ml of 0.9% sterile saline (multiple draws if using a smaller syringe).\r\n•\r\nAdd the 8ml of saline into the spray bottle. The bottle should now contain exactly 10ml.\r\n•\r\nReplace the actuator pump and screw it firmly into place.\r\n•\r\nGently swirl the bottle to mix. Do not shake.\r\n•\r\nPrime the pump by pressing 3–4 times until a fine mist appears.\r\n•\r\nLabel the bottle with the date, peptide name (Semax), and concentration (1mg/ml / 100mcg per spray).\r\nConcentration & Dose Reference\r\nYour bottle contains 10mg of Semax in 10ml —\r\n1mg/ml\r\n. Each actuation delivers approximately 0.1ml (100mcg).\r\nConcentration\r\nPer Actuation\r\n0.5mg Dose\r\n1mg Dose\r\n1mg/ml\r\n100mcg (0.1mg)\r\n5 sprays (2–3 per nostril)\r\n10 sprays (5 per nostril)\r\nDosing Protocol\r\nStep 1\r\n0.5mg · 5 sprays total\r\n2–3× daily (morning, midday, early afternoon)\r\nStarting dose. Split across 2–3 intranasal sessions per day. Assess cognitive response, mood, and tolerability over 3–5 days before advancing.\r\nStep 2\r\n1mg · 10 sprays total\r\n2–3× daily (split evenly across sessions)\r\nAdvance if Step 1 produces minimal effect after 3–5 days. Upper dose range for most users. Split as 3–4 sprays per nostril per session.\r\nHow to administer\r\nTilt your head\r\nslightly forward\r\n— not back. Tilting back drains the solution into the throat instead of absorbing across the nasal mucosa. Insert the nozzle just inside the nostril, pointing slightly outward toward the ear. Press firmly and sniff gently. Alternate nostrils between sprays.\r\nCycling & Timing\r\nTiming\r\nMorning through early afternoon. Semax is cognitively activating — avoid evening dosing as it may disrupt sleep.\r\nShort Cycle (Clinical)\r\n10–14 days on / 10–14 days off. Matches the original Russian clinical trial structure. Ideal for first-time users.\r\nExtended Cycle\r\n4–8 weeks on / 2–4 weeks off. For sustained neuroplasticity support and long-term BDNF upregulation.\r\nAs-Needed Use\r\nSingle doses or short 3–5 day runs are valid for acute cognitive demand or high-stress periods.\r\nStorage\r\nStore the reconstituted spray refrigerated. Use within 4–6 weeks.\r\nStorage & Shelf Life\r\n•\r\nUnreconstituted vial:\r\nrefrigerate (2–8°C). Protect from light. Do not freeze.\r\n•\r\nReconstituted spray:\r\nrefrigerate at 2–8°C. Use within 4–6 weeks.\r\n•\r\nDo not use\r\nif cloudy, discoloured, or contains particles. Discard and reconstitute fresh.\r\n•\r\nLabel your bottle\r\nwith date, peptide, and concentration.\r\n•\r\nKeep out of reach of children.\r\nStore away from heat, sunlight, and humidity.\r\nOrder from Iron Biolabs\r\nSemax (10mg lyophilized vial), bacteriostatic water, and empty 10ml nasal spray bottles — all available exclusively through Iron Biolabs.\r\nVisit Store\r\nWant to keep this guide?\r\nDownload the full PDF/DOCX version for offline reference.\r\nDownload the Guide",
-    "source": "peppal.io/guides/semax-intranasal-guide"
+    id: "semax-intranasal-guide",
+    kind: "guide",
+    name: "Semax Intranasal Preparation & Administration Protocol",
+    fullName: "Two-Stage Bacteriostatic Water + Isotonic Saline Nasal Spray Formulation (1 mg/mL)",
+    category: "Administration & Preparation",
+    overview:
+      "Step-by-step compounding and administration guide for preparing a 10 mL isotonic intranasal Semax spray (100 mcg per actuation) from a 10 mg lyophilized vial.",
+    body: `## Formulation Summary
+
+Reconstitute one **10 mg Semax lyophilized vial** with **2 mL bacteriostatic water**, transfer into a sterile **10 mL metered nasal spray bottle**, and dilute with **8 mL of 0.9% sterile isotonic saline**.
+
+| Component | Volume | Functional Role |
+|---|---|---|
+| **Bacteriostatic Water (0.9% Benzyl Alcohol)** | 2 mL | Antimicrobial preservative maintaining multi-week sterility |
+| **0.9% Sterile Sodium Chloride (Saline)** | 8 mL | Isotonic mucosal vehicle preventing nasal stinging and ciliary irritation |
+| **Final Intranasal Solution** | **10 mL** | **1.0 mg/mL concentration (~100 mcg per 0.1 mL spray actuation)** |
+
+## Required Supplies
+
+- 1 x Semax 10 mg lyophilized vial
+- 2 mL bacteriostatic water + 8 mL sterile 0.9% normal saline
+- 1 x sterile 10 mL metered nasal spray bottle (0.1 mL/spray pump)
+- 2 x sterile 3 mL or 5 mL syringes with 18-21G transfer needles
+- 70% isopropyl alcohol prep pads
+
+## Step-by-Step Preparation
+
+1. **Aseptic Setup:** Wash hands thoroughly, sanitize the work surface, and swab all vial rubber stoppers with 70% alcohol. Allow 15 seconds to air dry.
+2. **Initial Reconstitution (2 mL BAC Water):** Draw 2.0 mL bacteriostatic water and inject slowly down the inner wall of the Semax vial. Gently swirl until completely clear; never shake vigorously.
+3. **Transfer to Spray Bottle:** Withdraw the full 2.0 mL reconstituted Semax solution and dispense into the uncapped sterile 10 mL spray bottle.
+4. **Isotonic Dilution (8 mL Saline):** Using a fresh sterile syringe, add 8.0 mL of 0.9% sterile saline to reach a total volume of 10.0 mL.
+5. **Priming & Labeling:** Secure the metered pump, swirl gently, prime 3 to 4 actuations until a uniform mist forms, and label with compound, concentration (**1 mg/mL · 100 mcg/spray**), and preparation date.
+
+## Dosing, Technique & Storage
+
+| Regimen Tier | Total Session Dose | Spray Calibration | Schedule |
+|---|---|---|---|
+| **Tier 1 (Initiation)** | **500 mcg** | 5 sprays total (2-3 per nostril) | Morning and early afternoon (assess over 3-5 days) |
+| **Tier 2 (Standard)** | **1,000 mcg (1 mg)** | 10 sprays total (split across sessions) | Morning and midday; avoid evening dosing to prevent sleep latency |
+
+- **Intranasal Technique:** Tilt the head slightly **forward** (tilting backward drains peptide down the nasopharynx rather than absorbing across the olfactory/nasal mucosa). Aim nozzle slightly laterally toward the outer ear and sniff gently.
+- **Cycling:** Standard Russian clinical courses run **10-14 days on / 10-14 days off**, or **4 weeks on / 2 weeks off**.
+- **Storage:** Refrigerate at **2°C to 8°C** away from light; discard after **4-6 weeks** or if turbidity develops.`,
+    source: "PepTalk Administration Protocols",
   },
   {
-    "id": "hanny-protocol",
-    "kind": "guide",
-    "name": "Iron Hanny Peptide Stack Guide",
-    "fullName": "Iron Hanny Peptide Stack Guide",
-    "category": "Performance & Stacks",
-    "overview": "**Source URL:** https://peppal.io/hanny-protocol",
-    "body": "# Iron Hanny Peptide Stack Guide\r\n\r\n**Source URL:** https://peppal.io/hanny-protocol  \r\n**Scraped At:** 2026-11-07  \r\n\r\nSkip to main content\r\nPepPal\r\n@hanny.56\r\nOpen PepPal\r\nIron Biolabs × Personal Research Protocol\r\nIron Hanny's\r\nPeptide Stack\r\nThe exact compounds I ran for my transformation — nothing added, nothing left out.\r\nWhere to Buy\r\nLearn More on PepPal\r\nThe Stack\r\nA word before you dive in\r\nEverything in this document reflects what I personally ran — built around\r\nmy specific goals, my body, and my own research process.\r\nThese aren't generic recommendations. Peptide protocols are highly individual. What optimized my results may not be what you need.\r\nRead through the stack, understand the logic behind each compound, and if you want to build something tailored to you — PepPal is the tool.\r\nThe Stack\r\nFive compounds.\r\nOne protocol.\r\n01\r\nRetatrutide\r\nGLP-1 / GIP / Glucagon Triple Agonist · GLP-3RT\r\nGoal\r\nFat Loss & Metabolic Optimization\r\nRoute\r\nSubQ Injection\r\nFrequency\r\nWeekly\r\nHow It Was Used\r\nThe anchor of the entire protocol. Retatrutide is the only compound currently hitting all three receptors simultaneously — GLP-1, GIP, and glucagon. That triple action is what made it the most effective metabolic peptide I've used. Appetite suppression was nearly complete. Body recomposition was significant. This compound did the heavy lifting.\r\nNote\r\nTitrate slowly. GI side effects are manageable but demand patience in early weeks.\r\n02\r\nMOTS-c\r\nMitochondria-Derived Peptide · AMPK Activator\r\nGoal\r\nEnergy Production & Mitochondrial Efficiency\r\nRoute\r\nSubQ Injection\r\nFrequency\r\nDaily (AM)\r\nHow It Was Used\r\nRunning a GLP-3RT agonist will hit your energy levels hard. MOTS-c was the counter. It activates AMPK and drives mitochondrial biogenesis — essentially optimizing how your cells produce energy. This is what kept fatigue from derailing the protocol. Synergizes well with caloric restriction.\r\nNote\r\nTake in the morning. Effects are subtle but consistent over time — don't skip it.\r\n03\r\nMT-2 (Melanotan II)\r\nMelanocortin Receptor Agonist · MC1R / MC4R\r\nGoal\r\nMelanogenesis, Libido Support, Appetite Modulation\r\nRoute\r\nSubQ Injection\r\nFrequency\r\nLoading 2 wks → Maintenance\r\nHow It Was Used\r\nAdded for cosmetic benefits and libido support — both of which GLP agonists can suppress. MT-2 activates MC4R which also contributes mild additional appetite suppression. Ran a 2-week loading phase at 400–500mcg to build saturation, then dropped to a lower maintenance dose. The tan effect was a bonus.\r\nNote\r\nLoading phase: 400–500mcg daily for 2 weeks. Nausea is common early — nasal spray format can help tolerance.\r\n04\r\nCJC-1295 / Ipamorelin\r\nGHRH Analogue + Selective GHRP · GH Axis Support\r\nGoal\r\nGH Optimization, Recovery & Lean Tissue Preservation\r\nRoute\r\nSubQ Injection\r\nFrequency\r\n5×/week, Pre-Bed\r\nHow It Was Used\r\nThe GH axis support stack. CJC-1295 extends the GH release window while Ipamorelin selectively stimulates GH without spiking cortisol or prolactin. Together: better sleep quality, faster recovery, and meaningful lean tissue preservation during the caloric deficit. Note — this blend targets subcutaneous fat, not visceral. That's a common misconception worth clearing up.\r\nNote\r\nAlways dose on an empty stomach for a clean GH pulse. Fasted = better results.\r\n05\r\nKLOW\r\nGHK-Cu + KPV + BPC-157 + TB-500 Blend · Anti-Inflammatory & Repair\r\nGoal\r\nGut Health, Skin Repair & Systemic Anti-Inflammatory Support\r\nRoute\r\nSubQ Injection\r\nFrequency\r\nDaily\r\nHow It Was Used\r\nA four-peptide repair blend added after the core metabolic stack was locked in. GHK-Cu drives collagen synthesis and skin regeneration. KPV inhibits NF-κB and supports gut barrier repair. BPC-157 targets tissue repair and gut health. TB-500 promotes systemic tissue regeneration and reduces inflammation. Together they provide compounding anti-inflammatory and recovery benefits that complement the fat-loss-focused core.\r\nNote\r\nRotate injection sites daily. Mild redness or swelling at the injection site is normal due to the GHK-Cu component — not a reason to stop. Add only after the core protocol is stable.\r\nReference\r\nStack at a Glance\r\nCompound\r\nPrimary Goal\r\nRoute\r\nFrequency\r\nRetatrutide\r\nFat Loss & Metabolic Optimization\r\nFat Loss & Metabolic Optimization\r\nSubQ Injection\r\nWeekly\r\nMOTS-c\r\nEnergy Production & Mitochondrial Efficiency\r\nEnergy Production & Mitochondrial Efficiency\r\nSubQ Injection\r\nDaily (AM)\r\nMT-2 (Melanotan II)\r\nMelanogenesis, Libido Support, Appetite Modulation\r\nMelanogenesis, Libido Support, Appetite Modulation\r\nSubQ Injection\r\nLoading 2 wks → Maintenance\r\nCJC-1295 / Ipamorelin\r\nGH Optimization, Recovery & Lean Tissue Preservation\r\nGH Optimization, Recovery & Lean Tissue Preservation\r\nSubQ Injection\r\n5×/week, Pre-Bed\r\nKLOW\r\nGut Health, Skin Repair & Systemic Anti-Inflammatory Support\r\nGut Health, Skin Repair & Systemic Anti-Inflammatory Support\r\nSubQ Injection\r\nDaily\r\nWhere to Buy\r\nIron Biolabs\r\nThe exact source I use for research-grade peptides. Every compound in this stack is available there.\r\nVisit ironbiolabs.com\r\nBuild Your Own\r\nWant to know what\r\nyou\r\nshould run?\r\nThis stack was built around my biology. Your protocol should be just as dialed in. PepPal helps you identify the right compounds based on your goals, history, and the current research.\r\nLearn More on PepPal\r\nFor research use only — All peptides referenced in this document are sold strictly for in vitro research purposes. This is not medical advice and does not constitute a recommendation to use any compound. Consult a licensed healthcare professional before beginning any protocol. Iron Biolabs makes no claims regarding the treatment or prevention of any condition.\r\nironbiolabs.com\r\n·\r\npeppal.io\r\n·\r\n@hanny.56",
-    "source": "peppal.io/guides/hanny-protocol"
+    id: "hanny-protocol",
+    kind: "guide",
+    name: "Multi-Pathway Body Recomposition Stack Case Study",
+    fullName: "Coordinate Metabolic, Mitochondrial, GH Axis & Tissue Repair Architecture",
+    category: "Performance & Stacks",
+    overview:
+      "Case-study breakdown examining how a metabolic incretin anchor (Retatrutide) is paired with mitochondrial AMPK support (MOTS-c), GH secretagogues, and anti-inflammatory repair peptides.",
+    body: `## Architecture Overview
+
+Aggressive caloric deficits driven by incretin therapy frequently introduce secondary clinical trade-offs: reduced cellular energy expenditure, lean tissue catabolism, and gastrointestinal stress. Multi-pathway protocols address each downstream bottleneck with receptor-distinct compounds.
+
+| Component | Receptor / Pathway | Route & Cadence | Functional Role in Stack |
+|---|---|---|---|
+| **Retatrutide** | GLP-1 / GIP / Glucagon | SubQ · Once Weekly | Primary metabolic driver for appetite regulation, glycemic control, and hepatic/visceral lipolysis |
+| **MOTS-c** | AMPK / Mitochondrial | SubQ · Daily (AM) | Counters caloric-deficit fatigue by upregulating mitochondrial biogenesis and glucose oxidation |
+| **CJC-1295 + Ipamorelin** | GHRH-R + GHS-R1a | SubQ · 5x/week Pre-Bed (Fasted) | Preserves nocturnal GH pulsatility, slow-wave sleep recovery, and lean skeletal muscle mass |
+| **KLOW Blend** | GHK-Cu + KPV + BPC-157 + TB-500 | SubQ · Daily | Supports dermal collagen remodeling, gut mucosal barrier integrity, and systemic tendon/joint recovery |
+| **Melanotan II** | MC1R / MC4R | SubQ · Short Loading -> Maintenance | Optional melanocortin signaling support; requires strict monitoring for nausea and nevus darkening |
+
+## Clinical Sequencing Rules
+
+1. **Stabilize the Primary Agonist First:** Never initiate five compounds simultaneously. Titrate the weekly incretin agonist first so GI tolerability and hydration are predictable.
+2. **Respect Fasting Windows for GH Secretagogues:** Administer CJC-1295 / Ipamorelin at least 90-120 minutes post-meal prior to sleep; elevated postprandial insulin blunts pituitary GH release (especially relevant when gastric emptying is slowed by GLP-1s).
+3. **Site Rotation:** Rotate abdominal, thigh, and deltoid subcutaneous sites systematically, particularly when administering copper-containing blends (GHK-Cu), which can cause transient localized histamine erythema.`,
+    source: "PepTalk Clinical Case Files",
   },
   {
-    "id": "skin-peptides-stack",
-    "kind": "guide",
-    "name": "Skin Peptides: KPV, GHK-Cu, Glutathione",
-    "fullName": "Skin Peptides: KPV, GHK-Cu, Glutathione",
-    "category": "Aesthetics & Dermatology",
-    "overview": "**Source URL:** https://peppal.io/skin-peptides",
-    "body": "# Skin Peptides: KPV, GHK-Cu, Glutathione\r\n\r\n**Source URL:** https://peppal.io/skin-peptides  \r\n**Scraped At:** 2026-11-07  \r\n\r\nResearch Series · Skin\r\nThe Skin\r\nPeptide Stack\r\nThree peptides. Three mechanisms. One clear picture of how modern skin repair, regeneration, and radiance actually work — grounded in the same protocols PepPal's assistant is built on.\r\n01\r\nKPV\r\n02\r\nGHK-Cu\r\n03\r\nL-Glutathione\r\n01\r\nAnti-Inflammatory Tripeptide\r\nKPV\r\nShow detailed\r\nWhat it is\r\nKPV is a tiny calming peptide. On skin, it quickly reduces redness, puffiness, and irritation — think fewer flare-ups, less angry-looking breakouts, and a smoother, calmer complexion.\r\nHow it functions\r\nIt flips off the skin's main 'inflammation switch,' so your skin stops overreacting. That means less redness from acne, rosacea, eczema, or general sensitivity, and a more even, calm look.\r\nSelective anti-inflammatory action\r\nCalms flare-prone, reactive skin\r\nSupports gut barrier and immune balance\r\nPairs synergistically with GHK-Cu for skin\r\nWhat else do they do?\r\nHow to take\r\nKPV\r\nFull research protocol · reconstitution · titration\r\n02\r\nCopper Regeneration Peptide\r\nGHK-Cu\r\nShow detailed\r\nWhat it is\r\nGHK-Cu is a skin repair signal. It helps firm up loose skin, smooth fine lines, fade scars, and speed up healing — basically turning back the clock on damage.\r\nHow it functions\r\nIt wakes up the cells that make your skin strong and stretchy, while delivering copper to help repair damage from aging, sun, and scarring. The result is firmer, smoother, healthier-looking skin over time.\r\nFirms skin and smooths fine lines\r\nBoosts collagen and elastin production\r\nSpeeds up healing of scars and blemishes\r\nImproves overall skin tone and texture\r\nWhat else do they do?\r\nHow to take\r\nGHK-Cu\r\nFull research protocol · reconstitution · titration\r\n03\r\nThe Master Antioxidant\r\nL-Glutathione\r\nShow detailed\r\nWhat it is\r\nGlutathione is like a shield for your skin. It helps fade dark spots, brighten a dull or tired complexion, and give skin a clearer, more even .\r\nHow it functions\r\nThink of it as a cleanup crew for your skin. It helps clear away the buildup that makes skin look tired and patchy, while quietly fading the spots that make tone uneven.\r\nBrightens and evens skin tone\r\nFades dark spots and post-acne marks\r\nHelps skin recover from daily stress\r\nSupports a clearer, healthier\r\nWhat else do they do?\r\nHow to take\r\nL-Glutathione\r\nFull research protocol · reconstitution · titration\r\nPepPal is an educational research assistant. Nothing on this page is medical advice. Peptide protocols are for research and informational purposes only — consult a qualified healthcare provider before beginning any regimen.\r\nTake it with you\r\nYour peptide research,\r\nin your pocket.\r\nDownload the PepPal app for real-time answers, protocols, cycle tracking, and dose calculations — all synced to your account.\r\nDownload on the\r\nApp Store",
-    "source": "peppal.io/guides/skin-peptides-stack"
+    id: "skin-peptides-stack",
+    kind: "guide",
+    name: "Dermal Regeneration Trio: KPV, GHK-Cu & Glutathione",
+    fullName: "Complementary Anti-Inflammatory, Extracellular Matrix & Redox Skin Pathways",
+    category: "Aesthetics & Dermatology",
+    overview:
+      "Mechanistic breakdown of three distinct dermatological pathways: NF-kB cytokine calming (KPV), fibroblast collagen I/III synthesis (GHK-Cu), and tyrosinase/oxidative regulation (L-Glutathione).",
+    body: `## Three Distinct Dermatological Mechanisms
+
+Effective dermal repair separates inflammatory barrier dysfunction, structural collagen depletion, and oxidative dyschromia into targeted interventions rather than treating all skin concerns identically.
+
+| Compound | Molecular Class | Target Mechanism | Primary Dermatological Application |
+|---|---|---|---|
+| **KPV** | Alpha-MSH(11-13) Tripeptide | Inhibits NF-kB nuclear translocation and pro-inflammatory IL-6/TNF-alpha signaling without MC1R tanning | Reactive erythema, rosacea, atopic barrier flares, and gut-skin axis inflammation |
+| **GHK-Cu** | Copper Tripeptide-1 | Delivers bioavailable Cu2+ for lysyl oxidase crosslinking; upregulates collagen I/III, elastin, and TIMPs | Fine lines, dermal thinning, post-procedural wound healing, and scar remodeling |
+| **L-Glutathione** | Endogenous Tripeptide Thiol | Neutralizes reactive oxygen species, recycles vitamins C/E, and modulates tyrosinase melanogenesis | Photoaging oxidative stress, post-inflammatory hyperpigmentation, and uneven tone |
+
+## Clinical Implementation Notes
+
+- **Remodeling Timeline:** Anti-inflammatory calming from KPV can appear within days to weeks, whereas true dermal collagen neosynthesis from GHK-Cu requires **8 to 12+ weeks** of consistent signaling and obligate cofactors (adequate dietary protein, vitamin C, and balanced zinc-to-copper intake).
+- **Photoprotection Prerequisite:** Daily broad-spectrum UV protection remains mandatory; unprotected UV exposure activates matrix metalloproteinases (MMPs) faster than copper peptides can stimulate new procollagen.`,
+    source: "PepTalk Dermatology Reference",
   },
   {
-    "id": "quintuple-agonist-research",
-    "kind": "guide",
-    "name": "Quintuple Agonist Research",
-    "fullName": "Quintuple Agonist Research",
-    "category": "Metabolic & Obesity",
-    "overview": "**Source URL:** https://peppal.io/research/quintuple-agonist",
-    "body": "# Quintuple Agonist Research\r\n\r\n**Source URL:** https://peppal.io/research/quintuple-agonist  \r\n**Scraped At:** 2026-11-07  \r\n\r\nSkip to main content\r\nPepPal Research\r\nAll papers →\r\nResearch Spotlight\r\nC&EN · April 2026\r\nThe Quintuple Agonist:\r\nthe molecule that may dethrone Retatrutide\r\nA new class of obesity and diabetes drug stacks five mechanisms — GLP-1, GIP, glucagon plus amylin and calcitonin activity — into a single peptide. Early data suggests it could push weight loss, metabolic repair and lipid handling beyond anything on the market today.\r\nRead the full article\r\nExplore PepPal research\r\nScroll to dive in\r\n5\r\nReceptor targets in one molecule\r\n24%+\r\nMean weight loss seen with retatrutide at 48wk\r\nGLP-1 / GIP / GCG\r\nIncretin + glucagon synergy\r\nAmylin + Calcitonin\r\nSatiety, gastric slowing, bone & metabolic support\r\nThe molecule\r\nFive mechanisms, one peptide\r\nCurrent best-in-class obesity drugs hit one or two pathways. Tirzepatide pairs GLP-1 with GIP. Retatrutide adds glucagon for a triple-agonist effect that delivers ~22% mean weight loss. The next entrant goes further: layering amylin and calcitonin activity on top of the GLP-1/GIP/glucagon backbone — a 'quintuple agonist' designed to attack appetite, energy expenditure, gastric emptying and metabolic balance simultaneously.\r\nGLP-1\r\nAppetite + glycemic control\r\nGIP\r\nIncretin synergy, nutrient handling\r\nGlucagon\r\nRaises energy expenditure\r\nAmylin\r\nSatiety + slowed gastric emptying\r\nCalcitonin\r\nAppetite signaling + bone/metabolic support\r\nWhy it matters\r\nBeyond appetite suppression\r\nGLP-1s revolutionized weight loss by making patients eat less. The quintuple-agonist thesis is different: actually rewire metabolism. Glucagon raises basal energy expenditure. Amylin slows gastric emptying and reinforces satiety beyond what GLP-1 alone delivers. Calcitonin adds complementary appetite signaling and supports bone and metabolic health. Stacked together, the goal is durable fat loss with lower long-term cardiometabolic risk than current standards of care.\r\nCool facts\r\nWhat jumped out from the data\r\nStacking beats stronger dosing\r\nAdding new receptor mechanisms has consistently outperformed simply pushing a single agonist higher — each added pathway brings unique metabolic effects with diminishing GI side-effect penalty.\r\nGlucagon is the sleeper\r\nLong avoided because it raises blood sugar in isolation, controlled glucagon agonism inside an incretin backbone increases basal calorie burn — the missing lever in pure GLP-1 therapy.\r\nAmylin + calcitonin extend the effect\r\nAmylin reinforces satiety and slows gastric emptying, while calcitonin adds appetite signaling and supports bone and metabolic health — pathways standard GLP-1 drugs don't touch.\r\nTolerability is the gating factor\r\nEven with cleaner mechanisms, GI side effects (nausea, vomiting) still drive titration schedules. Quintuple agonism may shift, not eliminate, that ceiling.\r\nWhat to watch for\r\nOpen questions before the hype\r\nLean mass loss\r\nAggressive weight loss often takes muscle along with fat. Phase 2/3 readouts will need DEXA or MRI body-composition data, not just scale weight.\r\nLong-term CV outcomes\r\nWeight loss is a surrogate. Real proof comes from cardiovascular outcome trials — and those take years.\r\nGI tolerability and dropout rates\r\nMore mechanisms means more potential off-target effects. Watch the trial dropout numbers, not just the average weight loss.\r\nManufacturing scale\r\nEven approved GLP-1s have hit supply walls. A more complex peptide could face even tighter capacity constraints at launch.\r\nWant to go deeper, or get research-grade peptides?\r\nRead the original article, dig into related papers on PepPal, or source high-purity research peptides from our trusted partner.\r\nRead on C&EN\r\nLearn more on PepPal\r\nShop Iron BioLabs\r\nFor research and educational purposes only. Not medical advice. Peptides discussed are investigational and not approved for human consumption.\r\n©\r\n2026\r\nPepPal · Educational use only",
-    "source": "peppal.io/guides/quintuple-agonist-research"
+    id: "quintuple-agonist-research",
+    kind: "guide",
+    name: "Next-Generation Multi-Agonists: Quintuple Incretin/Amylin Signaling",
+    fullName: "Combining GLP-1, GIP, Glucagon, Amylin & Calcitonin Receptors in One Molecule",
+    category: "Metabolic & Obesity",
+    overview:
+      "Research briefing on emerging unimolecular five-receptor peptides layering amylin and calcitonin agonism onto the GLP-1/GIP/glucagon triple-agonist backbone.",
+    body: `## Beyond Single and Dual Agonism
+
+Modern metabolic pharmacology has progressed systematically by pairing complementary gut-pancreas hormone receptors inside unimolecular peptides:
+- **Single Agonists (Semaglutide):** GLP-1 receptor (~15% mean weight loss in STEP-1).
+- **Dual Agonists (Tirzepatide):** GLP-1 + GIP receptors (~20.9% mean weight loss in SURMOUNT-1).
+- **Triple Agonists (Retatrutide):** GLP-1 + GIP + Glucagon receptors (~24.2% mean weight loss at 48 weeks in Phase 2).
+- **Investigational Quintuple Agonists:** Layer **Amylin + Calcitonin** dual-amylin-calcitonin receptor agonist (DACRA) activity onto the **GLP-1 / GIP / Glucagon** backbone.
+
+## Five-Pathway Synergy
+
+| Receptor Target | Primary Physiological Contribution |
+|---|---|
+| **GLP-1R** | Glucose-dependent insulinotropism, glucagonostat in hyperglycemia, central hypothalamic satiety |
+| **GIPR** | Adipose lipid buffering, enhanced beta-cell sensitivity, central anti-emetic buffering of GLP-1 nausea |
+| **GCGR (Glucagon)** | Increases hepatic fatty-acid oxidation and basal resting energy expenditure |
+| **AMY-R (Amylin)** | Hindbrain area postrema satiety reinforcement and physiological slowing of gastric emptying |
+| **CTR (Calcitonin)** | Complementary central appetite modulation, insulin sensitivity, and bone turnover support |
+
+## Key Clinical Questions Under Investigation
+
+1. **Body Composition Quality:** Higher total weight loss increases the absolute risk of skeletal muscle and bone mineral density loss unless paired with high protein intake and resistance training; DEXA body-composition readouts are essential.
+2. **GI Tolerability Ceiling:** Multi-receptor agonism aims to achieve greater efficacy at sub-maximal occupancy of each individual receptor, potentially moderating peak nausea/emesis during titration.
+3. **Cardiovascular Outcome Validation:** Hard MACE, heart failure, and renal endpoints require multi-year Phase 3 outcome trials comparable to SELECT and SURMOUNT-MMO.`,
+    source: "PepTalk Pharmacology Briefing",
   },
   {
-    "id": "fda-peptide-ban",
-    "kind": "guide",
-    "name": "FDA GLP-1 Compounding Ban Context",
-    "fullName": "FDA GLP-1 Compounding Ban Context",
-    "category": "Regulatory & Policy",
-    "overview": "**Source URL:** https://peppal.io/fda-ban",
-    "body": "# FDA GLP-1 Compounding Ban Context\r\n\r\n**Source URL:** https://peppal.io/fda-ban  \r\n**Scraped At:** 2026-11-07  \r\n\r\nBreaking · Regulatory Update\r\nThe FDA's\r\nGLP-1 Ban\r\nThe FDA is moving to permanently bar 503B outsourcing facilities from compounding semaglutide, tirzepatide & liraglutide. Here's what's happening, why it matters, and what comes next.\r\nRead the breakdown\r\nAsk PepPal\r\nScroll\r\nThe 90-Second Brief\r\nWhat is actually being proposed?\r\nIn April 2026, the U.S. Food & Drug Administration formally proposed that\r\nsemaglutide\r\n,\r\ntirzepatide\r\n, and\r\nliraglutide\r\nbe\r\nexcluded from the 503B bulks list\r\n— the legal pathway that lets FDA-registered \"outsourcing facilities\" mass-compound drugs from bulk active ingredient.\r\nIn plain English: if this rule is finalized,\r\n503B compounding facilities\r\nwill no longer be allowed to make compounded versions of these GLP-1 weight-loss drugs in bulk. That ends the era of low-cost compounded \"Wegovy\" and \"Zepbound\" alternatives that exploded during the 2022-2024 shortage period.\r\nThe FDA's stated reasoning centers on safety, quality control, and the fact that the brand-name shortages have been resolved. Critics — including patient-access advocates and a number of clinicians — argue the move is a structural win for Novo Nordisk and Eli Lilly that will price millions of Americans out of treatment.\r\nWhat is a 503B facility?\r\nAn FDA-registered outsourcing facility that compounds drugs in bulk under cGMP standards — typically supplying hospitals, clinics, and telehealth platforms. They have been the engine behind affordable compounded GLP-1s.\r\nWhat is the 503B bulks list?\r\nThe official list of bulk drug substances 503B facilities are permitted to compound from. Removing semaglutide, tirzepatide and liraglutide from it effectively bans bulk compounding of those molecules.\r\nHow We Got Here\r\nTimeline of the GLP-1 compounding fight\r\n2022-2023\r\nShortage Era\r\nNovo Nordisk's Wegovy and Eli Lilly's Mounjaro/Zepbound hit official FDA shortage status. Section 503A and 503B compounders gain legal authority to mass-produce semaglutide and tirzepatide.\r\n2024\r\nShortage Resolved\r\nFDA declares the shortages resolved. 503A pharmacies are largely pushed off compounded GLP-1s, but 503B outsourcing facilities continue under the bulks-list pathway.\r\nApril 2026\r\nFDA Proposes Permanent Exclusion\r\nFDA proposes to permanently exclude semaglutide, tirzepatide and liraglutide from the 503B bulks list — meaning even outsourcing facilities would no longer be allowed to mass-compound these molecules.\r\nComment Period\r\nPublic Comment & Finalization\r\nThe proposed rule enters a public comment period. If finalized as written, large-scale compounding of these GLP-1s effectively ends in the United States.\r\nWhy it matters\r\nWho feels this — and how\r\nPatients on compounded GLP-1s\r\nMillions of Americans currently rely on compounded versions priced a fraction of brand-name Wegovy or Zepbound. Many face supply disruption, cost spikes, or forced switches.\r\nTelehealth & weight-loss clinics\r\nPlatforms built around affordable compounded semaglutide and tirzepatide will need to pivot — back to brand-name partnerships, alternative molecules, or a different model entirely.\r\n503B outsourcing facilities\r\nOutsourcing facilities lose a major revenue line. Smaller compounders that scaled up during the shortage may not survive the transition.\r\nNovo Nordisk & Eli Lilly\r\nBrand manufacturers regain effective monopoly pricing power on the GLP-1 weight-loss category. Wall Street has broadly read the proposal as a tailwind for both companies.\r\nPatient safety advocates\r\nThe FDA frames this as a quality and safety move. Some patient-safety groups support stricter controls; others worry about driving people toward unregulated grey-market sources.\r\nThe research peptide market\r\nThe proposal targets compounding for human use under 503B. It does not directly regulate research-only chemicals, but expect adjacent regulatory scrutiny to intensify.\r\nThe Research Route\r\nDon't pay\r\n$1,000+ a month\r\nat a clinic.\r\nIf your bloodwork is in hand and you've already gotten your own labs done (through LabCorp, Quest, or a local clinic), you don't need to be funneled into a $1,000/month telehealth weight-loss subscription. The research-chemical route is how a serious self-directed researcher sources material — at a tiny fraction of clinic pricing — while staying outside the chain this proposed ban targets.\r\nTrusted Research Source\r\nIron Biolabs\r\nTrusted Research Source\r\nIron Biolabs\r\nResearch-grade peptides — semaglutide, tirzepatide, retatrutide and more — with independent COAs and fast US shipping. The exact route experienced researchers use when they have bloodwork and don't need a clinic gatekeeper.\r\nVisit Iron Biolabs\r\nA fraction of clinic pricing\r\nSkip the $1,000+/month telehealth markup. Pay for the compound, not the gatekeeping.\r\nIndependent COAs\r\nThird-party verified purity on every batch — the standard serious researchers expect.\r\nBuilt for self-directed research\r\nIdeal if you already have your own bloodwork and know what you're doing.\r\nEducational only. Research-use chemicals are not for human consumption and PepPal does not provide medical advice. Always consult a qualified healthcare professional.\r\nRead the primary sources\r\nCoverage & official documents\r\nDon't take our word for it. Every link below opens the original article or FDA announcement so you can read the full story.\r\nU.S. FDA\r\nFDA proposes to exclude semaglutide, tirzepatide & liraglutide from the 503B bulks list\r\nThe official agency announcement. The FDA wants these three GLP-1s formally barred from the 503B bulk-compounding pathway.\r\nSTAT News\r\nFDA's new rule would end GLP-1 compound pharmacy\r\nSTAT details the regulatory mechanics and the political pressure from Novo Nordisk and Eli Lilly behind the move.\r\nMedscape\r\nFDA proposes end to mass GLP-1 compounding\r\nClinical breakdown — what the rule means for prescribers and patients currently stabilized on compounded versions.\r\nBecker's Hospital Review\r\nFDA seeks to restrict compounding of key GLP-1s\r\nFrames the decision as the FDA closing the door that opened during the official shortage period.\r\nPharmacy Times\r\nFDA moves to permanently close the door on compounded GLP-1s\r\nOnce finalized, the rule would end large-scale compounding of these GLP-1s regardless of future shortages.\r\nView all research updates\r\nHave questions?\r\nAsk PepPal what\r\nthis means for you.\r\nStart a conversation\r\nEducational summary only. PepPal is not a medical or legal service and does not provide medical or legal advice. Always consult a qualified professional and read the primary sources linked above.",
-    "source": "peppal.io/guides/fda-peptide-ban"
+    id: "fda-peptide-ban",
+    kind: "guide",
+    name: "503A / 503B GLP-1 Compounding Regulatory Landscape",
+    fullName: "Overview of FDA Drug Shortage Resolution & 503B Bulks List Proposals",
+    category: "Regulatory & Policy",
+    overview:
+      "Objective regulatory summary explaining the distinction between 503A pharmacies and 503B outsourcing facilities, drug shortage compounding pathways, and proposed bulks-list exclusions.",
+    body: `## Regulatory Framework Overview
+
+Under the U.S. Federal Food, Drug, and Cosmetic Act, human drug compounding operates under two distinct statutory sections:
+
+| Pathway | Facility Type | Regulatory Standard & Scope |
+|---|---|---|
+| **Section 503A** | State-licensed compounding pharmacies | Patient-specific prescriptions only; subject to USP <795>/<797> standards; restricted from compounding "essentially a copy" of an FDA-approved drug once an official FDA shortage ends |
+| **Section 503B** | FDA-registered outsourcing facilities | cGMP manufacturing standards with direct FDA inspection; permitted to compound in bulk only from the **503B Bulks List** (clinical need) or the **FDA Drug Shortage List** |
+
+## Timeline of GLP-1 Compounding Shifts
+
+1. **2022 to 2024 (Official Shortage Window):** High demand placed brand-name semaglutide and tirzepatide on the FDA Drug Shortage List, legally permitting both 503A and 503B facilities to prepare compounded formulations to maintain patient continuity.
+2. **Shortage Resolution Determinations:** As manufacturer supply expanded, the FDA declared commercial shortages resolved, ending routine "essentially a copy" compounding after transition wind-down windows.
+3. **503B Bulks List Exclusion Proposals:** In 2026, the FDA proposed formally excluding **semaglutide**, **tirzepatide**, and **liraglutide** from the 503B bulks list, citing molecule complexity, immunogenicity considerations, and commercial availability.
+
+## Clinical Implications for Prescribers
+
+- **Continuity of Care:** Patients transitioning off compounded vials to commercial auto-injectors or manufacturer direct-to-patient vial programs require careful dose verification so milligram-to-unit conversions are never miscalculated.
+- **Quality Assurance:** Clinicians must counsel patients against unverified grey-market sources lacking sterility, endotoxin, and potency verification.`,
+    source: "PepTalk Regulatory Reference",
   },
   {
-    "id": "fda-peptide-vote-2026",
-    "kind": "guide",
-    "name": "FDA Peptide Vote 2026 Analysis",
-    "fullName": "FDA Peptide Vote 2026 Analysis",
-    "category": "Regulatory & Policy",
-    "overview": "**Source URL:** https://peppal.io/fda-peptide-win",
-    "body": "# FDA Peptide Vote 2026 Analysis\r\n\r\n**Source URL:** https://peppal.io/fda-peptide-win  \r\n**Scraped At:** 2026-11-07  \r\n\r\nBreaking · July 2026\r\nThe FDA just voted\r\nin favor of peptides\r\nSix of seven peptides got the green light from the FDA's advisory committee. Here's what actually happened, what it means, and why the RUO space is about to grow.\r\nRead the breakdown\r\nSee our partners\r\n6\r\nApproved\r\nReviewed for the 503A Bulks List — the roster of compounds that specialty pharmacies are allowed to prepare.\r\nBPC-157\r\nKPV\r\nTB-500\r\nMOTS-C\r\nSemax\r\nEpitalon\r\n1\r\nVoted down\r\nOnly one peptide was not recommended for the 503A Bulks List. This may still be revisited in future meetings.\r\nEmideltide (DSIP)\r\nWhat actually happened\r\nIn plain English — no jargon.\r\nJuly 23–24, 2026\r\nThe PCAC Meeting\r\nThe FDA's Pharmacy Compounding Advisory Committee met at White Oak to review 7 peptides for the 503A Bulks List — the list that decides what compounding pharmacies are legally allowed to prepare.\r\nThe Vote\r\nCommittee overrides FDA staff\r\nIn an unusual move, the committee voted AGAINST FDA staff's own recommendation and approved 6 of the 7 peptides. Only Emideltide was voted down. This is a major directional win for the peptide space.\r\nThe Caveat\r\nIt's advisory — not law yet\r\nThe committee's advice is nonbinding. The FDA still has to finalize its own determination. Formal rulemaking could stretch into 2027 or 2028, though RFK Jr. could invoke special authority to speed it up.\r\nFebruary 2027\r\nRound Two\r\nA second PCAC meeting is already scheduled to review additional peptide therapies. Momentum is clearly building.\r\nThe RUO angle\r\nWhy this is huge for the research space\r\nEven though pharmacy access is still months to years away — and prescription compounded peptides will be\r\nexpensive\r\n— this vote is a green light for the entire category.\r\nValidation\r\nAn FDA advisory committee just publicly acknowledged the therapeutic value of BPC-157, KPV, TB-500, and more. That legitimizes the whole space.\r\nPrice gap\r\nCompounded prescription peptides will carry pharmacy-tier pricing. Research-use-only compounds remain the affordable route for anyone studying these molecules.\r\nMassive demand\r\nPublic awareness just went vertical. That means more researchers, more brands, and more opportunity for the people who move first.\r\nReady to move?\r\nThree paths forward, depending on where you are.\r\nLaunch your brand\r\nPepLaunch\r\nWant to start your own peptide company? PepLaunch has the proven blueprint — from sourcing to compliance to go-to-market.\r\npeplaunch.net\r\nAffordable compounds\r\nIron BioLabs\r\nResearch-grade peptides at prices that make sense. The go-to source for RUO compounds without the pharmacy markup.\r\nironbiolabs.com\r\nLearn everything\r\nPepPal\r\nThe AI-powered peptide research platform. Protocols, dosing, side effects, literature — all in one place, in plain English.\r\npeppal.io\r\nPepPal is a research assistant. All information is provided for educational and research purposes only and is not medical advice. Peptides discussed are not approved for human consumption unless prescribed by a licensed medical professional.",
-    "source": "peppal.io/guides/fda-peptide-vote-2026"
+    id: "fda-peptide-vote-2026",
+    kind: "guide",
+    name: "FDA PCAC 2026 Advisory Committee Peptide Review",
+    fullName: "Summary of Pharmacy Compounding Advisory Committee 503A Bulks List Votes",
+    category: "Regulatory & Policy",
+    overview:
+      "Regulatory briefing on the July 2026 FDA Pharmacy Compounding Advisory Committee (PCAC) review of seven non-GLP peptides for potential inclusion on the 503A Bulks List.",
+    body: `## July 2026 PCAC Meeting Summary
+
+In July 2026, the FDA's Pharmacy Compounding Advisory Committee (PCAC) convened to evaluate seven bulk peptide substances previously placed on Category 2 restrictions for Section 503A compounding pharmacies.
+
+| Compound | PCAC Advisory Vote | Primary Clinical / Research Interest |
+|---|---|---|
+| **BPC-157** | Recommended (6 of 7 approved) | Cytoprotective pentadecapeptide; gastrointestinal mucosa and musculoskeletal repair |
+| **KPV** | Recommended | Alpha-MSH C-terminal tripeptide; mucosal and dermal NF-kB anti-inflammatory modulation |
+| **TB-500 (Thymosin Beta-4 Frag)** | Recommended | Actin-regulating regenerative peptide; wound and connective tissue remodeling |
+| **MOTS-c** | Recommended | Mitochondrial-derived AMPK activator; metabolic resilience and insulin sensitivity |
+| **Semax** | Recommended | ACTH(4-10) analog; neurotrophic BDNF upregulation and cognitive recovery |
+| **Epitalon** | Recommended | Pineal tetrapeptide; circadian melatonin regulation |
+| **Emideltide (DSIP)** | Not Recommended | Delta sleep-inducing peptide; deferred pending additional safety/characterization data |
+
+## Important Regulatory Distinctions
+
+- **Advisory vs. Final Rule:** PCAC votes are non-binding expert recommendations to the agency. Formal placement onto the 503A Positive Bulks List requires formal notice-and-comment rulemaking by the FDA.
+- **Prescription Oversight:** Any future 503A availability still requires a valid patient-specific prescription from a licensed clinician and USP-compliant sterile compounding.`,
+    source: "PepTalk Regulatory Reference",
   },
   {
-    "id": "reconstitution-calculator-guide",
-    "kind": "guide",
-    "name": "Reconstitution Calculator Reference",
-    "fullName": "Reconstitution Calculator Reference",
-    "category": "Administration & Preparation",
-    "overview": "**Source URL:** https://peppal.io/calculator",
-    "body": "# Reconstitution Calculator Reference\r\n\r\n**Source URL:** https://peppal.io/calculator  \r\n**Scraped At:** 2026-11-07  \r\n\r\nPepPal intelligence online\r\nReconstitution calculator\r\nWork out concentration and syringe units.\r\nPeptide amount (mg)\r\nBacteriostatic water (mL)\r\nDesired dose\r\nmg\r\nmcg\r\nCalculate\r\nEnter the three values to see the result.\r\nHow it works\r\nConcentration\r\n= Peptide mg ÷ Water mL (mg/mL), or × 1000 for mcg/mL\r\nVolume to draw\r\n= Desired dose ÷ Concentration (matching units)\r\nInsulin syringe units\r\n= Volume mL × 100 (1 mL = 100 units)\r\nToggle\r\nmg/mcg\r\nto switch your dose unit (1 mg = 1000 mcg)\r\nPepPal is a research assistant. All information is provided for educational and research purposes only and is not medical advice. Peptides discussed are not approved for human consumption unless prescribed by a licensed medical professional.",
-    "source": "peppal.io/guides/reconstitution-calculator-guide"
-  }
+    id: "reconstitution-calculator-guide",
+    kind: "guide",
+    name: "Peptide Reconstitution & U-100 Syringe Math Reference",
+    fullName: "Formulas, Worked Examples & Standard Dilution Tables for Clinical Accuracy",
+    category: "Administration & Preparation",
+    overview:
+      "Quick mathematical reference for converting lyophilized vial mass (mg), bacteriostatic water volume (mL), and target doses (mg/mcg) into exact U-100 insulin syringe units.",
+    body: `## Core Conversion Formulas
+
+1. **Mass Unit Conversion:** \`1 mg = 1,000 mcg\` (divide mcg by 1,000 to get mg).
+2. **Stock Concentration (mg/mL):** \`Vial Mass (mg) / Diluent Volume (mL)\`.
+3. **Injection Volume (mL):** \`Target Dose (mg) / Concentration (mg/mL)\`.
+4. **U-100 Syringe Units:** \`Injection Volume (mL) x 100\` (on a standard U-100 syringe, \`100 units = 1.0 mL\` and \`10 units = 0.10 mL\`).
+
+## Standard Reference Matrix
+
+| Vial Quantity | BAC Water Added | Resulting Concentration | 250 mcg Dose | 500 mcg Dose | 1.0 mg Dose |
+|---|---|---|---|---|---|
+| **5 mg** | 2.0 mL | 2.5 mg/mL (2,500 mcg/mL) | **10 units** (0.10 mL) | **20 units** (0.20 mL) | **40 units** (0.40 mL) |
+| **10 mg** | 2.0 mL | 5.0 mg/mL (5,000 mcg/mL) | **5 units** (0.05 mL) | **10 units** (0.10 mL) | **20 units** (0.20 mL) |
+| **10 mg** | 3.0 mL | 3.33 mg/mL (3,333 mcg/mL) | **7.5 units** (0.075 mL) | **15 units** (0.15 mL) | **30 units** (0.30 mL) |
+| **15 mg** | 3.0 mL | 5.0 mg/mL (5,000 mcg/mL) | **5 units** (0.05 mL) | **10 units** (0.10 mL) | **20 units** (0.20 mL) |
+
+> Use the interactive **Calculator** under **Tools** in the left navigation to verify custom vial sizes and doses prior to administration.`,
+    source: "PepTalk Administration Protocols",
+  },
 ];
