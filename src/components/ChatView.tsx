@@ -383,7 +383,7 @@ export default function ChatView({
                 PepTalk Clinical Intelligence
               </h2>
               <p style={{ color: 'var(--text-secondary)', maxWidth: '580px', fontSize: '0.95rem', lineHeight: 1.6, marginBottom: '2rem' }}>
-                Instant RAG synthesis across <strong>699 monographs</strong>, <strong>5 GLP-1 clinical books (75 chapters)</strong>, <strong>17 vetted protocols</strong>, <strong>75 masterclasses</strong>, and published pharmacology research.
+                Instant RAG synthesis across <strong>699 monographs</strong>, <strong>5 GLP-1 clinical books</strong>, <strong>29 specialist GLP-1 lectures</strong>, <strong>17 vetted protocols</strong>, and <strong>75 masterclasses</strong>.
               </p>
 
               {!apiKey && (

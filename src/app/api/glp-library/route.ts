@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getGlpBook, getGlpBooks } from '@/lib/glpLibrary';
+import { getGlpBook, getGlpBooks, getGlpTranscript } from '@/lib/glpLibrary';
 import { verifySessionToken, isValidClinicEmail, SESSION_COOKIE_NAME } from '@/lib/auth';
 
 export const runtime = 'nodejs';
@@ -20,6 +20,15 @@ export async function GET(req: NextRequest) {
   }
 
   const bookId = req.nextUrl.searchParams.get('bookId');
+  const transcriptId = req.nextUrl.searchParams.get('transcriptId');
+
+  if (transcriptId) {
+    const transcript = getGlpTranscript(transcriptId);
+    if (!transcript) {
+      return NextResponse.json({ error: 'NOT_FOUND', message: 'GLP-1 lecture transcript not found.' }, { status: 404 });
+    }
+    return NextResponse.json({ transcript });
+  }
 
   if (bookId) {
     const book = getGlpBook(bookId);

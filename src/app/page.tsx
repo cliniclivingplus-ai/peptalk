@@ -17,6 +17,7 @@ import KnowledgeBaseView from '@/components/KnowledgeBaseView';
 import SupplementDetailView from '@/components/SupplementDetailView';
 import ExtraInfoDetailView from '@/components/ExtraInfoDetailView';
 import GlpBookReaderView from '@/components/GlpBookReaderView';
+import GlpTranscriptReaderView from '@/components/GlpTranscriptReaderView';
 import CompoundDetailView from '@/components/CompoundDetailView';
 import ProtocolsView from '@/components/ProtocolsView';
 import ProtocolDetailView from '@/components/ProtocolDetailView';
@@ -520,6 +521,8 @@ export default function Home() {
                 {currentView === 'compound_detail' &&
                   (selectedCompound?.kind === 'glp_book'
                     ? `GLP-1 Reference · ${selectedCompound.bookShortTitle || selectedCompound.name}`
+                    : selectedCompound?.kind === 'glp_transcript'
+                    ? `GLP-1 Lecture · ${selectedCompound.name}`
                     : selectedCompound?.name || 'Compound Monograph')}
                 {currentView === 'protocols' && 'Vetted Clinical Protocols'}
                 {currentView === 'protocol_detail' && (selectedProtocol?.name || 'Protocol Guidelines')}
@@ -606,6 +609,18 @@ export default function Home() {
                 onAskAi={(topic) => {
                   setChatPrompt(
                     `Drawing from the PepTalk GLP-1 Clinical Library and internal peptide protocols, provide a comprehensive, actionable clinical breakdown on ${topic}, covering mechanisms, dosing and titration nuances, nutrition and lean-mass protection, side-effect management, and safety considerations.`
+                  );
+                  setCurrentView('chat');
+                  pushHistory({ view: 'chat' });
+                }}
+              />
+            ) : selectedCompound.kind === 'glp_transcript' ? (
+              <GlpTranscriptReaderView
+                item={selectedCompound}
+                onBack={() => setCurrentView('knowledge')}
+                onAskAi={(topic) => {
+                  setChatPrompt(
+                    `Synthesizing the PepTalk GLP-1 Lecture Library, clinical books, and internal protocols, provide a detailed clinical summary and actionable physician guidance on ${topic}.`
                   );
                   setCurrentView('chat');
                   pushHistory({ view: 'chat' });

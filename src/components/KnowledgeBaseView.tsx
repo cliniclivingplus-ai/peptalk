@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Compound, KbTabType } from '@/types';
-import { Search, BookOpen, ArrowRight } from 'lucide-react';
+import { Search, BookOpen, ArrowRight, PlayCircle, Headphones, FileText } from 'lucide-react';
 
 interface KnowledgeBaseViewProps {
   corePeptides: Compound[];
@@ -18,6 +18,8 @@ interface KnowledgeBaseViewProps {
   onSearchChange: (q: string) => void;
   onSelectCompound: (c: Compound) => void;
 }
+
+type GlpFormatFilter = 'all' | 'video' | 'book' | 'chapter';
 
 function cleanCardPreview(raw: string): string {
   return raw
@@ -43,7 +45,9 @@ export default function KnowledgeBaseView({
   onSearchChange,
   onSelectCompound,
 }: KnowledgeBaseViewProps) {
-  const activeDataset = useMemo(() => {
+  const [glpFormat, setGlpFormat] = useState<GlpFormatFilter>('all');
+
+  const rawTabDataset = useMemo(() => {
     if (activeTab === 'core') return corePeptides;
     if (activeTab === 'vault_peptide') return vaultItems.filter((i) => i.kind === 'peptide');
     if (activeTab === 'vault_supplement') return vaultItems.filter((i) => i.kind === 'supplement');
@@ -54,6 +58,20 @@ export default function KnowledgeBaseView({
     if (activeTab === 'extra_info') return extraInfoItems;
     return [];
   }, [activeTab, corePeptides, vaultItems, clinicalGuides, glpInfoItems, extraInfoItems]);
+
+  const activeDataset = useMemo(() => {
+    if (activeTab !== 'glp_info' || glpFormat === 'all') return rawTabDataset;
+    return rawTabDataset.filter((item) => item.glpFormat === glpFormat);
+  }, [activeTab, glpFormat, rawTabDataset]);
+
+  const glpFormatCounts = useMemo(() => {
+    return {
+      all: glpInfoItems.length,
+      video: glpInfoItems.filter((i) => i.glpFormat === 'video').length,
+      book: glpInfoItems.filter((i) => i.glpFormat === 'book').length,
+      chapter: glpInfoItems.filter((i) => i.glpFormat === 'chapter').length,
+    };
+  }, [glpInfoItems]);
 
   const matchingGlpCountOnOtherTab = useMemo(() => {
     if (activeTab === 'glp_info' || !search.trim()) return 0;
@@ -90,13 +108,18 @@ export default function KnowledgeBaseView({
     });
   }, [activeDataset, category, search]);
 
+  const handleGlpFormatSelect = (fmt: GlpFormatFilter) => {
+    setGlpFormat(fmt);
+    onCategoryChange('All');
+  };
+
   return (
     <div>
       <div className="page-header-row">
         <div>
           <h1 className="page-title">Knowledge Base</h1>
           <p className="page-subtitle">
-            Structured peptide monographs, incretin pharmacology texts, reconstitution parameters, and clinical reference material.
+            Structured peptide monographs, incretin pharmacology texts, clinical lectures, and reconstitution parameters.
           </p>
         </div>
       </div>
@@ -168,6 +191,70 @@ export default function KnowledgeBaseView({
         </button>
       </div>
 
+      {/* Format Segmented Control exclusively for GLP-1 Information */}
+      {activeTab === 'glp_info' && (
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.25rem',
+            padding: '0.28rem',
+            background: '#F1F5F9',
+            border: '1px solid #E2E8F0',
+            borderRadius: '10px',
+            marginBottom: '1rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          {(
+            [
+              { id: 'all', label: 'All Resources', count: glpFormatCounts.all, icon: null },
+              { id: 'video', label: 'Video & Podcast Lectures', count: glpFormatCounts.video, icon: <PlayCircle size={13} /> },
+              { id: 'book', label: 'Clinical Books', count: glpFormatCounts.book, icon: <BookOpen size={13} /> },
+              { id: 'chapter', label: 'Book Chapters', count: glpFormatCounts.chapter, icon: <FileText size={13} /> },
+            ] as const
+          ).map((opt) => {
+            const active = glpFormat === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => handleGlpFormatSelect(opt.id)}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.42rem 0.78rem',
+                  borderRadius: '7px',
+                  border: active ? '1px solid #E2E8F0' : '1px solid transparent',
+                  background: active ? '#FFFFFF' : 'transparent',
+                  color: active ? '#0F172A' : '#475569',
+                  fontSize: '0.8rem',
+                  fontWeight: active ? 700 : 600,
+                  cursor: 'pointer',
+                  boxShadow: active ? '0 1px 2px rgba(15, 23, 42, 0.05)' : 'none',
+                }}
+              >
+                {opt.icon}
+                <span>{opt.label}</span>
+                <span
+                  style={{
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    padding: '0.06rem 0.42rem',
+                    borderRadius: '999px',
+                    background: active ? '#F5F3FF' : '#E2E8F0',
+                    color: active ? 'var(--primary)' : '#475569',
+                  }}
+                >
+                  {opt.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Search Input */}
       <div className="search-container">
         <Search className="search-icon-pos" size={18} />
@@ -203,7 +290,7 @@ export default function KnowledgeBaseView({
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', fontSize: '0.84rem', color: '#334155' }}>
             <BookOpen size={15} style={{ color: 'var(--primary)', flexShrink: 0 }} />
             <span>
-              <strong>{matchingGlpCountOnOtherTab}</strong> matching clinical chapters and books available in <strong>GLP-1 Information</strong>.
+              <strong>{matchingGlpCountOnOtherTab}</strong> matching clinical chapters, lectures, and books available in <strong>GLP-1 Information</strong>.
             </span>
           </div>
           <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--primary)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -247,6 +334,10 @@ export default function KnowledgeBaseView({
               ? 'Read Guide'
               : item.kind === 'goal'
               ? 'View Pathway'
+              : item.kind === 'glp_transcript'
+              ? item.isYouTube
+                ? 'Watch & Read'
+                : 'Read Transcript'
               : item.kind === 'glp_book'
               ? item.category === 'Clinical Books'
                 ? 'Open Book'
@@ -263,6 +354,29 @@ export default function KnowledgeBaseView({
               className="compound-item-card"
               onClick={() => onSelectCompound(item)}
             >
+              {item.kind === 'glp_transcript' && (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.32rem',
+                    fontSize: '0.69rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.04em',
+                    color: item.isYouTube ? '#0F172A' : '#4338CA',
+                    background: item.isYouTube ? '#F1F5F9' : '#EEF2FF',
+                    borderRadius: '5px',
+                    padding: '0.16rem 0.5rem',
+                    marginBottom: '0.5rem',
+                    alignSelf: 'flex-start',
+                  }}
+                >
+                  {item.isYouTube ? <PlayCircle size={11} /> : <Headphones size={11} />}
+                  <span>{item.isYouTube ? 'Video Lecture' : 'Podcast'}</span>
+                </div>
+              )}
+
               <h3 className="compound-item-title">{item.name}</h3>
               <p className="compound-item-subtitle">{item.fullName || item.aka || item.category}</p>
               <p className="compound-item-overview">{overviewText}</p>

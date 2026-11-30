@@ -25,6 +25,27 @@ export interface GlpBook {
   chapters: GlpChapter[];
 }
 
+export interface GlpTranscriptBlock {
+  seconds: number;
+  timestamp: string;
+  text: string;
+}
+
+export interface GlpTranscript {
+  id: string;
+  title: string;
+  speaker: string;
+  category: string;
+  overview: string;
+  url: string;
+  videoId: string | null;
+  isYouTube: boolean;
+  durationSeconds: number;
+  durationLabel: string;
+  chars: number;
+  blocks: GlpTranscriptBlock[];
+}
+
 export interface GlpPassage {
   bookId: string;
   bookTitle: string;
@@ -39,25 +60,53 @@ export interface GlpPassage {
   chapterLower: string;
 }
 
-const library: GlpBook[] = (glpLibraryData as { books: GlpBook[] }).books;
+export interface GlpTranscriptPassage {
+  transcriptId: string;
+  title: string;
+  speaker: string;
+  category: string;
+  url: string;
+  timestampRange: string;
+  text: string;
+  lower: string;
+  metaLower: string;
+}
 
-let passageCache: GlpPassage[] | null = null;
+const parsedData = glpLibraryData as {
+  books: GlpBook[];
+  transcripts?: GlpTranscript[];
+};
 
-/** Server-only: full GLP-1 reference library built strictly from the 5 .md files */
+const libraryBooks: GlpBook[] = parsedData.books || [];
+const libraryTranscripts: GlpTranscript[] = parsedData.transcripts || [];
+
+let bookPassageCache: GlpPassage[] | null = null;
+let transcriptPassageCache: GlpTranscriptPassage[] | null = null;
+
+/** Server-only: full GLP-1 clinical books */
 export function getGlpBooks(): GlpBook[] {
-  return library;
+  return libraryBooks;
 }
 
 export function getGlpBook(id: string): GlpBook | null {
-  return library.find((b) => b.id === id) || null;
+  return libraryBooks.find((b) => b.id === id) || null;
 }
 
-/** Splits every chapter into ~1,650 character retrieval passages (cached per server instance) */
+/** Server-only: full GLP-1 video & podcast transcripts */
+export function getGlpTranscripts(): GlpTranscript[] {
+  return libraryTranscripts;
+}
+
+export function getGlpTranscript(id: string): GlpTranscript | null {
+  return libraryTranscripts.find((t) => t.id === id) || null;
+}
+
+/** Splits every book chapter into ~1,650 character retrieval passages */
 export function getGlpPassages(): GlpPassage[] {
-  if (passageCache) return passageCache;
+  if (bookPassageCache) return bookPassageCache;
   const passages: GlpPassage[] = [];
 
-  for (const book of library) {
+  for (const book of libraryBooks) {
     for (const ch of book.chapters) {
       const paras = ch.text
         .split(/\n\s*\n/)
@@ -95,7 +144,54 @@ export function getGlpPassages(): GlpPassage[] {
     }
   }
 
-  passageCache = passages;
+  bookPassageCache = passages;
+  return passages;
+}
+
+/** Splits every GLP-1 video/podcast transcript into ~1,550 character timestamped retrieval passages */
+export function getGlpTranscriptPassages(): GlpTranscriptPassage[] {
+  if (transcriptPassageCache) return transcriptPassageCache;
+  const passages: GlpTranscriptPassage[] = [];
+
+  for (const tr of libraryTranscripts) {
+    let buf = '';
+    let firstTs = '';
+    let lastTs = '';
+
+    const flush = () => {
+      const text = buf.trim();
+      if (text.length > 100) {
+        const range = firstTs && lastTs && firstTs !== lastTs ? `${firstTs}-${lastTs}` : firstTs || '00:00';
+        passages.push({
+          transcriptId: tr.id,
+          title: tr.title,
+          speaker: tr.speaker,
+          category: tr.category,
+          url: tr.url,
+          timestampRange: range,
+          text,
+          lower: text.toLowerCase(),
+          metaLower: `${tr.title} ${tr.speaker} ${tr.category} ${tr.overview}`.toLowerCase(),
+        });
+      }
+      buf = '';
+      firstTs = '';
+      lastTs = '';
+    };
+
+    for (const blk of tr.blocks) {
+      if (!blk.text) continue;
+      if (buf && buf.length + blk.text.length > 1550) {
+        flush();
+      }
+      if (!firstTs) firstTs = blk.timestamp;
+      lastTs = blk.timestamp;
+      buf = buf ? `${buf}\n\n[${blk.timestamp}] ${blk.text}` : `[${blk.timestamp}] ${blk.text}`;
+    }
+    flush();
+  }
+
+  transcriptPassageCache = passages;
   return passages;
 }
 
@@ -119,15 +215,14 @@ const GENERIC_GLP_TOKENS = new Set([
 ]);
 
 /**
- * Searches all passages across the 5 GLP-1 clinical .md books with distinct-token
- * specificity scoring and per-chapter / per-book diversification.
+ * Searches all passages across the 5 GLP-1 clinical .md books
  */
 export function searchGlpPassages(
   cleanQuery: string,
   rawSpecificTokens: string[],
   expandedTokens: string[],
   isGlpQuery: boolean,
-  maxResults: number = 5
+  maxResults: number = 4
 ): Array<{ title: string; score: number; text: string; bookId: string }> {
   const passages = getGlpPassages();
   const specificTokens = rawSpecificTokens.filter((t) => !GENERIC_GLP_TOKENS.has(t));
@@ -199,7 +294,7 @@ export function searchGlpPassages(
     const bkUsed = bookCounts.get(item.passage.bookId) || 0;
 
     if (chUsed >= 2) continue;
-    if (bkUsed >= 3 && scored.length > maxResults * 3) continue;
+    if (bkUsed >= 2 && scored.length > maxResults * 3) continue;
 
     chapterCounts.set(chKey, chUsed + 1);
     bookCounts.set(item.passage.bookId, bkUsed + 1);
@@ -214,6 +309,106 @@ export function searchGlpPassages(
         `Author: ${item.passage.author}`,
         `Chapter: ${item.passage.chapterLabel} (${item.passage.chapter}) [${item.passage.category}]`,
         `Clinical Excerpt:\n${item.passage.text}`,
+      ].join('\n'),
+    });
+
+    if (selected.length >= maxResults) break;
+  }
+
+  return selected;
+}
+
+/**
+ * Searches all passages across the 29 GLP-1 clinical video & podcast transcripts
+ */
+export function searchGlpTranscriptPassages(
+  cleanQuery: string,
+  rawSpecificTokens: string[],
+  expandedTokens: string[],
+  isGlpQuery: boolean,
+  maxResults: number = 4
+): Array<{ title: string; score: number; text: string; url: string; transcriptId: string }> {
+  const passages = getGlpTranscriptPassages();
+  const specificTokens = rawSpecificTokens.filter((t) => !GENERIC_GLP_TOKENS.has(t));
+  const scored: Array<{ passage: GlpTranscriptPassage; score: number }> = [];
+
+  for (const p of passages) {
+    let score = 0;
+    let distinctSpecificHits = 0;
+
+    if (cleanQuery.length > 5 && p.metaLower.includes(cleanQuery)) {
+      score += 55;
+    } else if (cleanQuery.length > 5 && p.lower.includes(cleanQuery)) {
+      score += 40;
+    }
+
+    for (const tok of specificTokens) {
+      let matched = false;
+      if (p.metaLower.includes(tok)) {
+        score += 28;
+        matched = true;
+      }
+      if (p.lower.includes(tok)) {
+        score += 14;
+        matched = true;
+      }
+      if (matched) distinctSpecificHits++;
+    }
+
+    if (distinctSpecificHits >= 2) {
+      score += distinctSpecificHits * 16;
+    }
+
+    for (const tok of expandedTokens) {
+      if (GENERIC_GLP_TOKENS.has(tok)) {
+        if (p.metaLower.includes(tok)) score += 6;
+        else if (p.lower.includes(tok)) score += 3;
+      } else if (!specificTokens.includes(tok)) {
+        if (p.metaLower.includes(tok)) score += 12;
+        else if (p.lower.includes(tok)) score += 6;
+      }
+    }
+
+    // For broad "tell me about glp" overview queries, surface flagship Grand Rounds / overview lectures
+    if (isGlpQuery && specificTokens.length === 0) {
+      if (
+        p.metaLower.includes('grand rounds') ||
+        p.metaLower.includes('curbsiders') ||
+        p.metaLower.includes('brain reward') ||
+        p.metaLower.includes('common clinical mistakes')
+      ) {
+        score += 35;
+      }
+    }
+
+    if (score > 0) {
+      scored.push({ passage: p, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+
+  const selected: Array<{ title: string; score: number; text: string; url: string; transcriptId: string }> = [];
+  const videoCounts = new Map<string, number>();
+
+  for (const item of scored) {
+    const used = videoCounts.get(item.passage.transcriptId) || 0;
+    if (used >= 2) continue;
+    if (used >= 1 && scored.length > maxResults * 3) continue; // Maximize distinct physician lectures
+
+    videoCounts.set(item.passage.transcriptId, used + 1);
+
+    selected.push({
+      title: `GLP-1 Lecture: ${item.passage.title} (${item.passage.speaker.split('(')[0].trim()}, ${item.passage.timestampRange})`,
+      score: item.score,
+      url: item.passage.url,
+      transcriptId: item.passage.transcriptId,
+      text: [
+        `GLP-1 Clinical Video/Podcast Lecture: "${item.passage.title}"`,
+        `Speaker / Source: ${item.passage.speaker}`,
+        `Timestamp Segment: ${item.passage.timestampRange} [${item.passage.category}]`,
+        `URL: ${item.passage.url}`,
+        `Transcript Excerpt:\n${item.passage.text}`,
       ].join('\n'),
     });
 

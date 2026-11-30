@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
           .join(' ')
       : '';
 
-    const relevantDocs: RAGDocument[] = searchInternalKnowledge(message, 10, recentUserContext);
+    const relevantDocs: RAGDocument[] = searchInternalKnowledge(message, 12, recentUserContext);
     const relevantSupplements: RAGDocument[] = searchSupplementVault(
       recentUserContext ? `${message} ${recentUserContext}` : message,
       5
@@ -157,8 +157,8 @@ Carefully analyze the user's specific prompt, clinical question, and intent befo
      * **What It Covers:** A clear, concise overview of what is taught in that class (the core topics, dosing concepts, reconstitution calculations, or safety protocols discussed).
      * **Key Clinical Takeaways:** Deliver the essential clinical dosing pearls or key rules taught in that lesson so they get immediate clinical answers right away.
 
-6. IF ASKING ABOUT GLP / GLP-1 / INCRETIN THERAPY (e.g. GLP-1, Semaglutide, Ozempic, Wegovy, Rybelsus, Tirzepatide, Mounjaro, Zepbound, Retatrutide, Liraglutide, Cagrilintide, food noise, weight-loss medications, titration, side effects, muscle preservation, or stopping GLP-1s):
-   - You MUST actively synthesize and take into consideration **BOTH** PepTalk's internal peptide monographs/protocols **AND** the retrieved **GLP-1 CLINICAL LIBRARY** book chapters (from Dr. Rocio Salas-Whalen's *Weightless*, Dr. Alexandra Sowa's *The Ozempic Revolution*, Drs. Reeves & Elliott's *Weight-Loss Medications For Dummies*, Dr. David Kessler's *Diet, Drugs, and Dopamine*, and Mayo Clinic's *Weight-Loss Medications Edition*).
+6. IF ASKING ABOUT GLP / GLP-1 / INCRETIN THERAPY (e.g. GLP-1, Semaglutide, Ozempic, Wegovy, Rybelsus, Tirzepatide, Mounjaro, Zepbound, Retatrutide, Liraglutide, Cagrilintide, food noise, weight-loss medications, titration, side effects, gallstones, PCOS, menopause, muscle preservation, or stopping GLP-1s):
+   - You MUST actively synthesize and take into consideration ALL THREE internal pillars: (1) PepTalk's peptide monographs/protocols, (2) the **GLP-1 CLINICAL LIBRARY** books (*Weightless*, *The Ozempic Revolution*, *Weight-Loss Medications Reference*, *Diet, Drugs, and Dopamine*, and *Mayo Clinic Medications Guide*), and (3) the **GLP-1 VIDEO LECTURE** specialist transcripts (including Drs. Ania Jastreboff, Robert Kushner, Rocio Salas-Whalen, Angela Fitch, Stuart Phillips, Spencer Nadolsky, Shashank Joshi, Anoop Misra, Mayo Clinic, JAMA Clinical Reviews, and The Curbsiders).
    - Incorporate concrete physician-grade guidance from those GLP-1 sources whenever relevant to the user's question:
      * **Pharmacology & Neurobiology:** Incretin signaling (GLP-1 / GIP / glucagon), delayed gastric emptying, hypothalamic satiety, mesolimbic dopamine ("food noise" & cue-induced craving reduction), and visceral ("toxic") fat reduction.
      * **Lean Mass & Nutrition Rules:** Prioritizing **100+ g/day protein** distributed at **~25–30 g per meal** (eating protein first), structured progressive resistance training (avoiding excessive catabolic hard cardio under deep caloric deficit), hydration/electrolytes, and intact viscous fiber.

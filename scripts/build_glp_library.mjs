@@ -2,10 +2,11 @@ import fs from 'fs';
 import path from 'path';
 
 const GLP_DIR = 'C:/Peptide/KB_PDF/Youetube_videos_Transcripts/GLP';
+const TRANSCRIPTS_DIR = path.join(GLP_DIR, 'transcripts');
 const OUT_JSON = 'C:/Peptide/src/lib/data/glpLibrary.json';
 const OUT_TS = 'C:/Peptide/src/lib/data/glpInfo.ts';
 
-// Strictly take ONLY .md files into consideration
+// Strictly take ONLY .md files into consideration for the books directory
 const mdFiles = fs
   .readdirSync(GLP_DIR)
   .filter((f) => path.extname(f).toLowerCase() === '.md')
@@ -15,12 +16,11 @@ if (mdFiles.length === 0) {
   throw new Error(`No .md files found in ${GLP_DIR}`);
 }
 
-console.log(`Processing ONLY .md files (${mdFiles.length} found):`, mdFiles);
+console.log(`Processing ONLY .md book files (${mdFiles.length} found):`, mdFiles);
 
 function cleanMarkdown(raw, chapterTitleToStrip = '') {
   let s = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
-  // Remove HTML picture OCR blocks unless they contain useful multi-word table prompts
   s = s.replace(/<!--\s*Start of picture text\s*-->([\s\S]*?)<!--\s*End of picture text\s*-->/gi, (_, inner) => {
     const cleanedInner = inner.replace(/<br\s*\/?>/gi, ' ').replace(/OceanofPDF\.com/gi, '').trim();
     if (cleanedInner.length > 40 && /[A-Za-z]{4,}\s+[A-Za-z]{4,}/.test(cleanedInner)) {
@@ -29,7 +29,6 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
     return '';
   });
 
-  // Fix OCR Th-ligatures from Weightless
   s = s
     .replace(/<e\b/g, 'The')
     .replace(/<erapy\b/g, 'Therapy')
@@ -39,7 +38,6 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
     .replace(/<ese\b/g, 'These')
     .replace(/<ose\b/g, 'Those');
 
-  // Remove watermark / navigation noise / running headers
   s = s
     .replace(/^.*OceanofPDF\.com.*$/gim, '')
     .replace(/^.*GO TO NOTE REFERENCE IN TEXT.*$/gim, '')
@@ -47,13 +45,11 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
     .replace(/^CHAPTER\s+\d+\s+\*\*[^*\n]+\*\*\s+\d+\s*$/gm, '')
     .replace(/^\d+\s+PART\s+\d+\s+\*\*[^*\n]+\*\*\s*$/gm, '');
 
-  // Convert <dt> / <dd> / <dl> / <aside> / <hgroup>
   s = s
     .replace(/<dt[^>]*>([\s\S]*?)<\/dt>/gi, '\n**$1**: ')
     .replace(/<dd[^>]*>([\s\S]*?)<\/dd>/gi, '$1\n')
     .replace(/<\/?(?:dl|hgroup|aside)[^>]*>/gi, '\n');
 
-  // Clean inline HTML tags line by line
   const rawLines = s.split('\n').map((line) => {
     let l = line;
     const isTableLine = l.trim().startsWith('|') || (l.includes('|') && l.split('|').length >= 3);
@@ -69,7 +65,6 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
     return l;
   });
 
-  // Merge fake lowercase mid-sentence OCR page-break headings back into the preceding paragraph
   const mergedLines = [];
   for (let i = 0; i < rawLines.length; i++) {
     const cur = rawLines[i];
@@ -78,7 +73,6 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
 
     if (hMatch) {
       const innerPlain = hMatch[2].replace(/\*\*/g, '').replace(/_/g, '').trim();
-      // If heading begins with a lowercase letter, it is a mid-sentence page-break artifact
       if (/^[a-z]/.test(innerPlain)) {
         let prevIdx = mergedLines.length - 1;
         while (prevIdx >= 0 && !mergedLines[prevIdx].trim()) prevIdx--;
@@ -90,20 +84,17 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
         continue;
       }
 
-      // Clean redundant bold markers and em-dashes inside headings
       let cleanH = hMatch[2]
         .replace(/^\*\*(.+)\*\*$/, '$1')
         .replace(/\s*—\s*/g, ': ')
         .replace(/\s{2,}/g, ' ')
         .trim();
 
-      // Map 5/6-level structural headings up to crisp H3/H4 hierarchy
       const level = Math.min(hMatch[1].length, 4);
       mergedLines.push(`${'#'.repeat(level)} ${cleanH}`);
       continue;
     }
 
-    // Normalize standalone "**Step Three:** Look Deeper" style lines to match Step One / Step Two headings
     const stepBoldMatch = trimmed.match(/^\*\*(Step\s+(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|\d+):?)\*\*\s*(.+)$/i);
     if (stepBoldMatch && stepBoldMatch[2].length < 85 && !/[.!?]$/.test(stepBoldMatch[2].trim())) {
       const label = stepBoldMatch[1].endsWith(':') ? stepBoldMatch[1] : `${stepBoldMatch[1]}:`;
@@ -115,11 +106,8 @@ function cleanMarkdown(raw, chapterTitleToStrip = '') {
   }
 
   s = mergedLines.join('\n');
-
-  // Fix For Dummies drop-cap headings (e.g. "### W\n\nhen..." -> "When...")
   s = s.replace(/^#{1,6}\s+\*?\*?([A-Z])\*?\*?\s*\n+([a-z])/gm, '$1$2');
 
-  // Strip redundant leading "Part I / Chapter X / Title" lines at the very top of a chapter
   const topLines = s.split('\n');
   let startIdx = 0;
   const titleWords = chapterTitleToStrip
@@ -206,6 +194,18 @@ function classifyChapterCategory(bookId, chapterTitle, subtitle, textSample) {
   return 'Pharmacology & Mechanisms';
 }
 
+const CLINICAL_TERMS = [
+  'semaglutide', 'tirzepatide', 'retatrutide', 'liraglutide', 'dulaglutide', 'orforglipron', 'cagrilintide',
+  'ozempic', 'wegovy', 'rybelsus', 'mounjaro', 'zepbound', 'saxenda', 'victoza', 'trulicity', 'phentermine',
+  'nausea', 'constipation', 'vomiting', 'diarrhea', 'reflux', 'heartburn', 'bloating', 'sulfur burps',
+  'pancreatitis', 'gallbladder', 'gallstones', 'cholelithiasis', 'thyroid', 'medullary', 'gastroparesis', 'anesthesia', 'surgery',
+  'hair loss', 'telogen', 'ozempic face', 'loose skin', 'muscle loss', 'sarcopenia', 'lean mass', 'dexa',
+  'protein', 'fiber', 'hydration', 'electrolytes', 'creatine', 'collagen', 'magnesium', 'berberine', 'probiotics',
+  'food noise', 'dopamine', 'cravings', 'binge', 'alcohol', 'visceral fat', 'fatty liver', 'masld', 'mash', 'insulin resistance', 'a1c',
+  'pcos', 'menopause', 'perimenopause', 'psoriatic arthritis', 'taltz', 'fertility', 'pregnancy', 'breastfeeding', 'testosterone',
+  'titration', 'microdosing', 'tapering', 'stopping', 'maintenance', 'regain', 'plateau', 'compounded', 'insurance',
+];
+
 function extractChapterKeywords(text) {
   const headings = [];
   for (const line of text.split('\n')) {
@@ -215,19 +215,8 @@ function extractChapterKeywords(text) {
       if (h.length > 3 && h.length < 110) headings.push(h);
     }
   }
-  const clinicalTerms = [
-    'semaglutide', 'tirzepatide', 'retatrutide', 'liraglutide', 'dulaglutide', 'orforglipron', 'cagrilintide',
-    'ozempic', 'wegovy', 'rybelsus', 'mounjaro', 'zepbound', 'saxenda', 'victoza', 'trulicity',
-    'nausea', 'constipation', 'vomiting', 'diarrhea', 'reflux', 'heartburn', 'bloating', 'sulfur burps',
-    'pancreatitis', 'gallbladder', 'gallstones', 'thyroid', 'medullary', 'gastroparesis', 'anesthesia', 'surgery',
-    'hair loss', 'telogen', 'ozempic face', 'loose skin', 'muscle loss', 'sarcopenia', 'lean mass', 'dexa',
-    'protein', 'fiber', 'hydration', 'electrolytes', 'creatine', 'collagen', 'magnesium', 'berberine', 'probiotics',
-    'food noise', 'dopamine', 'cravings', 'binge', 'alcohol', 'visceral fat', 'insulin resistance', 'a1c',
-    'pcos', 'menopause', 'perimenopause', 'fertility', 'pregnancy', 'breastfeeding', 'testosterone',
-    'titration', 'microdosing', 'tapering', 'stopping', 'maintenance', 'regain', 'plateau', 'compounded', 'insurance',
-  ];
   const lower = text.toLowerCase();
-  const matchedTerms = clinicalTerms.filter((t) => lower.includes(t));
+  const matchedTerms = CLINICAL_TERMS.filter((t) => lower.includes(t));
   return [...headings.slice(0, 18), ...matchedTerms].join(' · ').slice(0, 900);
 }
 
@@ -345,7 +334,7 @@ function parseMayoClinic(raw) {
   const lines = raw.split(/\r?\n/);
   const defs = [
     { label: 'Introduction', title: 'Mayo Clinic Diet & Medication Program', subtitle: 'Integrating Lose It! and Live It! lifestyle phases with anti-obesity medications', start: 46, end: 130 },
-    { label: 'Chapters 1-5', title: 'Phase 1 (Lose It!): 15 Core Habits', subtitle: 'Two-week behavioral jump-start Habits to add, break, and bonus habits', start: 131, end: 1130 },
+    { label: 'Chapters 1-5', title: 'Phase 1 (Lose It!): 15 Core Habits', subtitle: 'Two-week behavioral jump-start habits to add, break, and bonus habits', start: 131, end: 1130 },
     { label: 'Chapters 6-8', title: 'Phase 2 (Live It!): Calorie & Serving Goals', subtitle: 'Individualized weight targets and daily food-group serving allocations', start: 1131, end: 1595 },
     { label: 'Chapters 9-12', title: 'Meal Planning, Activity & Accountability', subtitle: 'Sustainable meal structure, physical activity progression, and tracking', start: 1596, end: 2378 },
     { label: 'Chapter 13', title: 'Understanding Weight-Loss Medications', subtitle: 'Mayo Clinic comparison of semaglutide, tirzepatide, liraglutide, and oral agents', start: 2379, end: 2635 },
@@ -418,6 +407,255 @@ const booksConfig = [
   },
 ];
 
+// Curated clinical metadata for all 29 GLP-1 Video & Podcast Transcripts
+const TRANSCRIPT_METADATA = {
+  '1yoXuUCTIm0': {
+    title: 'When to Escalate or Reduce Your GLP-1 Dose',
+    speaker: 'Spencer Nadolsky, DO (Obesity Medicine & Lipidology)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Clinical decision framework contrasting rigid clinical-trial escalation schedules against individualized real-world titration based on GI tolerability (0-5 symptom scoring) and weekly rate of weight loss.',
+  },
+  'uPKv-KgeTck': {
+    title: 'Common Clinical Mistakes on Wegovy & Zepbound and What Works',
+    speaker: 'Spencer Nadolsky, DO (Obesity Medicine & Lipidology)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Practical breakdown of preventable errors on semaglutide and tirzepatide, including premature dose escalation, inadequate protein and hydration intake, skipping strength training, and mismanaging constipation.',
+  },
+  'oHORLChYKww': {
+    title: 'Ten Drug, Supplement & Dietary Interactions to Avoid on Semaglutide or Tirzepatide',
+    speaker: 'Clinical Pharmacology Safety Briefing',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Safety review of medications, hypoglycemic agents, oral narrow-therapeutic-index drugs affected by delayed gastric emptying, alcohol, and high-grease meals that compound adverse events on Ozempic or Mounjaro.',
+  },
+  'BBY0-1RVvMk': {
+    title: 'Department of Medicine Grand Rounds: Anti-Obesity Medications Beyond the Scale',
+    speaker: 'Department of Medicine Grand Rounds',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Academic Grand Rounds lecture examining incretin pharmacology, cardiovascular (SELECT), renal, hepatic (MASH), heart failure (HFpEF), and sleep apnea outcomes of modern anti-obesity pharmacotherapy.',
+  },
+  'yGdGe6REwXI': {
+    title: 'Obesity Medicine & GLP-1 Agonists in Clinical Practice',
+    speaker: 'The Curbsiders Internal Medicine Podcast',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Physician-to-physician internal medicine review covering obesity staging, patient counseling, selecting between semaglutide and tirzepatide, insurance navigation, side-effect mitigation, and perioperative management.',
+  },
+  'G1VzJfwvaS4': {
+    title: 'Skeletal Muscle Physiology, Protein & Resistance Training on GLP-1 Drugs',
+    speaker: 'Stuart Phillips, PhD (McMaster University)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'In-depth muscle physiology discussion analyzing fat-free mass vs. true skeletal muscle changes during GLP-1 weight loss, optimal leucine/protein dosing thresholds, and why progressive resistance exercise is non-negotiable.',
+  },
+  'd2Q8njvAxEk': {
+    title: 'Clinical Prescribing of Semaglutide, Tirzepatide & Wegovy in Metabolic Syndrome',
+    speaker: 'Ambrish Mithal, MD, DM (Endocrinology)',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Endocrinology perspective on central craving suppression, visceral adiposity in South Asian and high-risk metabolic phenotypes, medical supervision vs. unmonitored cosmetic use, and baseline screening.',
+  },
+  'fFJ6ZooTUkI': {
+    title: 'Preventing Weight Regain & Designing Long-Term GLP-1 Maintenance',
+    speaker: 'Angela Fitch, MD (Obesity Medicine Association)',
+    category: 'Stopping & Maintenance',
+    overview:
+      'Obesity medicine specialist analysis of why abrupt discontinuation triggers neurohormonal weight regain, alongside structured maintenance dosing, spacing, nutrition, and metabolic monitoring strategies.',
+  },
+  'eQciB4RLX20': {
+    title: 'Retatrutide Clinical Trial Data & Triple-Agonist Pharmacology Explained',
+    speaker: 'Ania Jastreboff, MD, PhD (Yale School of Medicine) & Ted Kyle, RPh',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Lead investigator Dr. Ania Jastreboff breaks down Retatrutide (GLP-1/GIP/glucagon triple agonist) clinical trial efficacy, hepatic steatosis resolution, glucagon-mediated energy expenditure, and tolerability.',
+  },
+  'xotqOMm7tjc': {
+    title: 'Polycystic Ovary Syndrome (PCOS), Insulin Resistance & Tirzepatide',
+    speaker: 'Metabolic & Reproductive Medicine Review',
+    category: 'Mindset & Special Populations',
+    overview:
+      'Clinical examination of hyperinsulinemia and androgen excess in PCOS, emerging evidence for tirzepatide and GLP-1 agonists in ovulatory and metabolic restoration, fertility precautions, and coverage pathways.',
+  },
+  'HiWETOFethU': {
+    title: 'Concomitant Tirzepatide (Zepbound) & Ixekizumab (Taltz) in Psoriatic Arthritis',
+    speaker: 'Rheumatology & Metabolic Clinical Review',
+    category: 'Mindset & Special Populations',
+    overview:
+      'Overview of dual inflammatory and metabolic targeting combining IL-17A inhibition with GIP/GLP-1 therapy in patients presenting with comorbid psoriatic arthritis and obesity.',
+  },
+  '-bQRZZuy2lo': {
+    title: 'Evaluating & Breaking Weight-Loss Plateaus on Maximum-Dose GLP-1s',
+    speaker: 'Spencer Nadolsky, DO (Obesity Medicine & Lipidology)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Stepwise diagnostic protocol when weight loss stalls on semaglutide or tirzepatide: reassessing body composition, hidden caloric creep, switching single-to-dual agonists, or layering adjunct pharmacotherapy.',
+  },
+  'fXKHtChl0M0': {
+    title: 'Defended Fat Mass Set Points, Individualized GLP-1 Dosing & Plateaus',
+    speaker: 'Ania Jastreboff, MD, PhD (Yale School of Medicine)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Yale obesity researcher Dr. Ania Jastreboff explains hypothalamic defended fat mass regulation, why biological plateaus represent a new equilibrium rather than drug failure, and how clinicians tailor titration.',
+  },
+  'CUNeqUYYaL8': {
+    title: 'Evidence-Based Nausea Relief & GI Management on GLP-1 Agonists',
+    speaker: 'Tamara Quattlebaum, MD (Obesity Medicine Podcast)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Targeted clinical strategies to prevent and treat GLP-1-induced nausea, early satiety, reflux, and emesis through meal volume pacing, dietary fat moderation, hydration timing, dose holds, and antiemetics.',
+  },
+  '9s53IETVps8': {
+    title: 'Preventing & Reversing Hair Shedding (Telogen Effluvium) on GLP-1 Therapy',
+    speaker: 'Spencer Nadolsky, DO (Obesity Medicine & Lipidology)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Clinical explanation of rapid-weight-loss telogen effluvium vs. androgenetic alopecia on GLP-1s, covering ferritin/iron/zinc/thyroid labs, protein thresholds, rate-of-loss moderation, and topical/oral minoxidil.',
+  },
+  'UairbGF56NE': {
+    title: 'GLP-1 One-Year Clinical Update: Side Effects, Neuropsychiatric Safety & Access',
+    speaker: 'Mayo Clinic Health Matters Podcast',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Mayo Clinic review of real-world one-year persistence, gastrointestinal and biliary adverse effects, mood/neuropsychiatric safety monitoring, cost barriers, and patient expectations.',
+  },
+  'L9nhfr-VtP0': {
+    title: 'Cholelithiasis & Gallbladder Risk Management in the GLP-1 Era',
+    speaker: 'Shashank Joshi, MD, DM (Endocrinology, JPEF 2026)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Medical conference lecture detailing biliary stasis, gallstone formation, and acute cholecystitis mechanisms during rapid GLP-1-induced weight loss, plus screening and ursodeoxycholic acid considerations.',
+  },
+  'EmFslXf_-1U': {
+    title: 'How to Lose Fat on GLP-1 Medications Without Losing Skeletal Muscle',
+    speaker: 'Rocio Salas-Whalen, MD (Endocrinology & Obesity Medicine)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'Endocrinologist Dr. Rocio Salas-Whalen details body-composition monitoring (DEXA/InBody), hitting 100g+ daily protein, strength training, and avoiding over-suppression of appetite during titration.',
+  },
+  'GlhLp0DaJSw': {
+    title: 'Separating Clinical Evidence from Myths on Semaglutide & Weight-Loss Drugs',
+    speaker: 'Garth Davis, MD (Bariatric & Metabolic Surgery)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Bariatric surgeon Dr. Garth Davis evaluates trial outcomes, muscle-loss controversies, dietary quality, cardiovascular protection, and how modern incretins compare with surgical and lifestyle interventions.',
+  },
+  'SPbZmFMpEqs': {
+    title: 'Stopping GLP-1 Medications: Nutritional & Behavioral Strategies Against Regain',
+    speaker: 'Mayo Clinic On Nutrition Podcast',
+    category: 'Stopping & Maintenance',
+    overview:
+      'Mayo Clinic dietitian and clinical discussion on what happens physiologically when stopping GLP-1 therapy, building high-satiety nutrition and resistance habits beforehand, and structured tapering.',
+  },
+  'gCChyYySL74': {
+    title: 'Nutrient-Stimulated Hormone Biology, Appetite Regulation & Coming Off GLP-1s',
+    speaker: 'Robert Kushner, MD (Northwestern University Feinberg School of Medicine)',
+    category: 'Stopping & Maintenance',
+    overview:
+      'STEP-trial investigator Dr. Robert Kushner discusses gut-brain appetite signaling, patient heterogeneity in response, managing GI adverse events, and clinical realities of long-term maintenance vs. discontinuation.',
+  },
+  'UF3tse9TG3k': {
+    title: 'Reversing Metabolic Syndrome, Visceral Adiposity & Cardiometabolic Risk',
+    speaker: 'Mauricio Gonzalez, MD (Internal & Obesity Medicine)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Comprehensive clinical conversation on early aggressive management of ApoB/lipids, insulin resistance, hypertension, visceral fat, exercise physiology, and integrating GLP-1 pharmacotherapy safely.',
+  },
+  'ZW7wCl66tWs': {
+    title: 'Abdominal Adiposity, Fatty Liver (MASLD/MASH) & GLP-1 Therapy in Diabetes',
+    speaker: 'Anoop Misra, MD (Endocrinology & Diabetes)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Detailed analysis of ectopic hepatic and pancreatic fat, thin-outside-fat-inside metabolic phenotypes, and how GLP-1 and dual GIP/GLP-1 agonists resolve liver steatosis and glycemic dysregulation.',
+  },
+  'g2gCpBmqJxY': {
+    title: 'Menopause Weight Gain, Estrogen Decline & GLP-1 Combination Care',
+    speaker: 'Angela Fitch, MD (Obesity Medicine)',
+    category: 'Mindset & Special Populations',
+    overview:
+      'Clinical deep dive into perimenopausal visceral fat redistribution, insulin resistance, and sarcopenia, including how GLP-1 medications pair synergistically with menopause hormone therapy (MHT) and strength work.',
+  },
+  'XPKMlacEO_0': {
+    title: 'Combination Obesity Pharmacotherapy: Pairing Tirzepatide with Phentermine',
+    speaker: 'Board-Certified Obesity Medicine Clinical Guide',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Specialist walkthrough on rationale, cardiovascular screening, blood-pressure/heart-rate monitoring, and clinical scenarios for combining low-dose sympathomimetic therapy with Zepbound.',
+  },
+  'OnwqcV5ffgI': {
+    title: 'Food Noise, Willpower Myths & Retatrutide Mechanisms',
+    speaker: 'Ania Jastreboff, MD, PhD (Yale School of Medicine)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Yale investigator Dr. Ania Jastreboff explains the neurobiology of intrusive food noise, why obesity is neurometabolic rather than a willpower deficit, and how multi-receptor incretins quiet central food cue reactivity.',
+  },
+  'a9BMq1LeYr0': {
+    title: 'How Semaglutide & Tirzepatide Act on Brain Reward & Satiety Circuits',
+    speaker: 'Endocrinology Clinical Interview',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Clinical discussion on hypothalamic and mesolimbic GLP-1/GIP signaling, cardiovascular and renal risk reduction, muscle preservation caveats, and safe physician-guided prescribing.',
+  },
+  'getpodcast.com_managing-adverse-effects-of-obesity-medications_949aadbda6': {
+    title: 'Managing Adverse Effects of Anti-Obesity Medications',
+    speaker: 'JAMA Clinical Reviews Podcast (Derek Angus, MD, MPH)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'JAMA clinical review synthesizing evidence-based prevention, counseling, dietary modification, and dose-adjustment protocols for gastrointestinal, biliary, and nutritional adverse events on GLP-1 therapy.',
+  },
+  'pocketcasts.com_9b2e8114-40c2-43f7-8228-d0d5c34b4038': {
+    title: 'GLP-1 Receptor Agonists: Side Effects, Dose Titration & Dietary Strategy',
+    speaker: 'Spencer Nadolsky, DO (Sigma Nutrition Radio)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'In-depth clinical nutrition and medical podcast examining trial vs. real-world titration, lean body mass preservation, protein and fiber targets, GI side-effect mitigation, and maintenance strategies.',
+  },
+};
+
+function cleanTranscriptText(raw) {
+  return raw
+    .replace(/\[(?:music|applause|laughter)\]/gi, ' ')
+    .replace(/>>/g, ' ')
+    // Fix common YouTube ASR pharmaceutical misspellings so search & reading are clean
+    .replace(/\b(?:tzepide|tepati|zepatide|terzepatide)\b/gi, 'tirzepatide')
+    .replace(/\bzeppbound\b/gi, 'Zepbound')
+    .replace(/\b(?:wiggoi|weigovi|wegovi)\b/gi, 'Wegovy')
+    .replace(/\b(?:mangaro|bongjaro|monjaro)\b/gi, 'Mounjaro')
+    .replace(/\b(?:ozic|obsempic)\b/gi, 'Ozempic')
+    .replace(/\bsemi-?glutide\b/gi, 'semaglutide')
+    .replace(/\bseroriatic\b/gi, 'psoriatic')
+    .replace(/\bfenine\b/gi, 'phentermine')
+    .replace(/\bYastasterball\b/gi, 'Jastreboff')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function formatSeconds(sec) {
+  const total = Math.max(0, Math.floor(sec));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) {
+    return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function formatDurationBadge(sec) {
+  const mins = Math.max(1, Math.round(sec / 60));
+  if (mins >= 60) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  }
+  return `${mins} min`;
+}
+
+// ---------------------------------------------------------------------------
+// 1. Build Books
+// ---------------------------------------------------------------------------
 const books = [];
 const glpInfoItems = [];
 
@@ -461,10 +699,10 @@ for (const cfg of booksConfig) {
     chapters,
   });
 
-  // 1. Complete Book entry
   glpInfoItems.push({
     id: cfg.id,
     kind: 'glp_book',
+    glpFormat: 'book',
     name: cfg.title,
     fullName: `${cfg.author} · ${chapters.length} Chapters`,
     aka: `GLP-1 Semaglutide Tirzepatide Ozempic Wegovy Mounjaro Zepbound ${chapters.map((c) => `${c.title} ${c.subtitle}`).join(' ')}`,
@@ -478,12 +716,162 @@ for (const cfg of booksConfig) {
   });
 }
 
-// 2. Individual Chapter entries
+// ---------------------------------------------------------------------------
+// 2. Build Video & Podcast Transcripts from GLP/transcripts
+// ---------------------------------------------------------------------------
+const transcripts = [];
+
+if (fs.existsSync(TRANSCRIPTS_DIR)) {
+  const txtFiles = fs
+    .readdirSync(TRANSCRIPTS_DIR)
+    .filter((f) => f.toLowerCase().endsWith('.txt'))
+    .sort();
+
+  console.log(`Processing GLP transcripts (${txtFiles.length} found) from ${TRANSCRIPTS_DIR}...`);
+
+  for (const txtFile of txtFiles) {
+    const baseName = txtFile.slice(0, -4);
+    const keyPrefix = baseName.split(' - ')[0].trim();
+    const jsonPath = path.join(TRANSCRIPTS_DIR, `${baseName}.json`);
+    const txtPath = path.join(TRANSCRIPTS_DIR, txtFile);
+
+    const rawTxt = fs.readFileSync(txtPath, 'utf8');
+    const txtLines = rawTxt.split(/\r?\n/);
+    const fallbackTitle = (txtLines[0] || baseName).trim();
+    const sourceUrl = (txtLines[1] || '').trim();
+
+    const isYouTube = /youtube\.com|youtu\.be/i.test(sourceUrl);
+    let videoId = '';
+    if (isYouTube) {
+      const m = sourceUrl.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+      videoId = m ? m[1] : keyPrefix;
+    }
+
+    const meta = TRANSCRIPT_METADATA[videoId || keyPrefix] || {
+      title: fallbackTitle.replace(/\s*\|\s*/g, ': ').trim(),
+      speaker: isYouTube ? 'Clinical Video Lecture' : 'Clinical Audio Podcast',
+      category: 'Pharmacology & Mechanisms',
+      overview: 'Clinical GLP-1 lecture and transcript covering obesity pharmacotherapy, dosing, and metabolic outcomes.',
+    };
+
+    // Build clean ~65-second timestamped blocks from JSON segments (or fallback to .txt lines)
+    const blocks = [];
+    let durationSeconds = 0;
+
+    if (fs.existsSync(jsonPath)) {
+      const rawSegs = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      if (Array.isArray(rawSegs) && rawSegs.length > 0) {
+        const last = rawSegs[rawSegs.length - 1];
+        durationSeconds = Math.round((last.start || 0) + (last.duration || 0));
+
+        let bucketStart = rawSegs[0].start || 0;
+        let bucketTexts = [];
+        let bucketCharLen = 0;
+
+        const flushBucket = () => {
+          const joined = cleanTranscriptText(bucketTexts.join(' '));
+          if (joined.length > 20) {
+            blocks.push({
+              seconds: Math.max(0, Math.floor(bucketStart)),
+              timestamp: formatSeconds(bucketStart),
+              text: joined,
+            });
+          }
+          bucketTexts = [];
+          bucketCharLen = 0;
+        };
+
+        for (const seg of rawSegs) {
+          const segText = (seg.text || '').trim();
+          if (!segText) continue;
+          if (bucketTexts.length === 0) {
+            bucketStart = seg.start || 0;
+          }
+          bucketTexts.push(segText);
+          bucketCharLen += segText.length + 1;
+
+          const elapsed = (seg.start || 0) - bucketStart;
+          const endsSentence = /[.!?]["']?$/.test(segText);
+          if ((elapsed >= 55 && endsSentence) || bucketCharLen >= 680 || elapsed >= 85) {
+            flushBucket();
+          }
+        }
+        flushBucket();
+      }
+    }
+
+    // Fallback to .txt parsing if JSON segments were empty
+    if (blocks.length === 0) {
+      let buf = [];
+      let curSec = 0;
+      for (const line of txtLines.slice(3)) {
+        const m = line.match(/^\[(\d{2}):(\d{2}):(\d{2})\]\s*(.*)$/);
+        if (m) {
+          const sec = parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10);
+          durationSeconds = Math.max(durationSeconds, sec);
+          if (buf.length === 0) curSec = sec;
+          buf.push(m[4]);
+          if (buf.join(' ').length >= 580) {
+            const cleaned = cleanTranscriptText(buf.join(' '));
+            if (cleaned) blocks.push({ seconds: curSec, timestamp: formatSeconds(curSec), text: cleaned });
+            buf = [];
+          }
+        }
+      }
+      if (buf.length > 0) {
+        const cleaned = cleanTranscriptText(buf.join(' '));
+        if (cleaned) blocks.push({ seconds: curSec, timestamp: formatSeconds(curSec), text: cleaned });
+      }
+    }
+
+    const fullPlainLower = blocks.map((b) => b.text).join(' ').toLowerCase();
+    const matchedKeywords = CLINICAL_TERMS.filter((t) => fullPlainLower.includes(t)).join(' · ');
+    const totalChars = blocks.reduce((acc, b) => acc + b.text.length, 0);
+    const durationLabel = formatDurationBadge(durationSeconds);
+    const id = `glp-video-${(videoId || keyPrefix).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+
+    transcripts.push({
+      id,
+      title: meta.title,
+      speaker: meta.speaker,
+      category: meta.category,
+      overview: meta.overview,
+      url: sourceUrl,
+      videoId: videoId || null,
+      isYouTube,
+      durationSeconds,
+      durationLabel,
+      chars: totalChars,
+      blocks,
+    });
+
+    glpInfoItems.push({
+      id,
+      kind: 'glp_transcript',
+      glpFormat: 'video',
+      name: meta.title,
+      fullName: `${meta.speaker} · ${durationLabel}`,
+      aka: `GLP-1 Video Lecture Podcast ${meta.speaker} ${matchedKeywords}`,
+      category: meta.category,
+      overview: meta.overview,
+      videoUrl: sourceUrl,
+      videoId: videoId || undefined,
+      durationLabel,
+      isYouTube,
+      source: meta.speaker,
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 3. Append Individual Book Chapters after Books & Video Lectures
+// ---------------------------------------------------------------------------
 for (const book of books) {
   for (const ch of book.chapters) {
     glpInfoItems.push({
       id: `${book.id}__ch-${ch.index}`,
       kind: 'glp_book',
+      glpFormat: 'chapter',
       name: ch.title,
       fullName: `${book.shortTitle} · ${ch.label} · ${book.author}`,
       aka: `${book.title} ${ch.subtitle} ${book.author} GLP-1 ${ch.keywords}`,
@@ -499,23 +887,23 @@ for (const book of books) {
   }
 }
 
-fs.writeFileSync(OUT_JSON, JSON.stringify({ books }, null, 0), 'utf8');
+fs.writeFileSync(OUT_JSON, JSON.stringify({ books, transcripts }, null, 0), 'utf8');
 
 const tsContent = `import { Compound } from '@/types';
 
 /**
- * Generated strictly from the 5 .md files in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP
- * (ignoring .pdf and .epub files). Full chapter bodies are served via /api/glp-library
- * and indexed in ragService.ts.
+ * Generated from:
+ *  - 5 GLP-1 clinical .md books in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP
+ *  - 29 GLP-1 video & podcast transcripts in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP\\transcripts
+ * Full chapter and transcript bodies live server-side in glpLibrary.json (served via /api/glp-library and indexed in ragService.ts).
  */
 export const glpInfoItems: Compound[] = ${JSON.stringify(glpInfoItems, null, 2)};
 `;
 
 fs.writeFileSync(OUT_TS, tsContent, 'utf8');
 
-console.log(`\nSuccessfully built clean GLP-1 library!`);
-for (const b of books) {
-  console.log(` - ${b.shortTitle}: ${b.chapters.length} chapters, ${b.chars.toLocaleString()} cleaned chars`);
-}
-console.log(`Total glpLibrary.json size: ${(fs.statSync(OUT_JSON).size / 1024).toFixed(1)} KB`);
-console.log(`Total glpInfo.ts size: ${(fs.statSync(OUT_TS).size / 1024).toFixed(1)} KB (${glpInfoItems.length} KB cards)`);
+console.log(`\nSuccessfully built complete GLP-1 Knowledge Base!`);
+console.log(` - Clinical Books: ${books.length} (${books.reduce((a, b) => a + b.chapters.length, 0)} chapters)`);
+console.log(` - Video & Podcast Lectures: ${transcripts.length} (${transcripts.filter((t) => t.isYouTube).length} YouTube + ${transcripts.filter((t) => !t.isYouTube).length} Podcasts)`);
+console.log(` - Total glpLibrary.json size: ${(fs.statSync(OUT_JSON).size / 1024).toFixed(1)} KB`);
+console.log(` - Total glpInfo.ts size: ${(fs.statSync(OUT_TS).size / 1024).toFixed(1)} KB (${glpInfoItems.length} total KB cards)`);

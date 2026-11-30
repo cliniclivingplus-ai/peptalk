@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
           .join(' ')
       : '';
 
-    const relevantDocs: RAGDocument[] = searchInternalKnowledge(searchQuery, 10, recentWriterContext);
+    const relevantDocs: RAGDocument[] = searchInternalKnowledge(searchQuery, 12, recentWriterContext);
     const relevantSupplements: RAGDocument[] = searchSupplementVault(searchQuery, 4);
 
     const internalContext =

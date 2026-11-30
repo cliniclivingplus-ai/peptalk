@@ -3,7 +3,7 @@ import { protocols } from './data/protocols';
 import { researchPapers } from './data/research';
 import { extraInfoItems } from './data/extraInfo';
 import lessonsData from './data/lessons.json';
-import { searchGlpPassages } from './glpLibrary';
+import { searchGlpPassages, searchGlpTranscriptPassages } from './glpLibrary';
 
 export interface RAGDocument {
   title: string;
@@ -13,6 +13,7 @@ export interface RAGDocument {
     | 'Classroom Masterclass'
     | 'Published Study'
     | 'GLP-1 Clinical Library'
+    | 'GLP-1 Video Lecture'
     | 'Extra Clinical Info';
   score: number;
   text: string;
@@ -154,7 +155,7 @@ function getLevenshteinDistance(a: string, b: string): number {
 
 export function searchInternalKnowledge(
   query: string,
-  maxResults: number = 10,
+  maxResults: number = 12,
   conversationContext: string = ''
 ): RAGDocument[] {
   const cleanQuery = normalizeGlpVariants(query);
@@ -445,20 +446,36 @@ export function searchInternalKnowledge(
     }
   }
 
-  // 6. Search GLP-1 Clinical Library (strictly built from the 5 .md books in KB_PDF/.../GLP)
-  const glpPassages = searchGlpPassages(
+  // 6. Search GLP-1 Clinical Library (5 .md books) AND GLP-1 Video & Podcast Lectures (29 transcripts)
+  const glpBookPassages = searchGlpPassages(
     cleanQuery,
     tokens,
     tokenList,
     isGlpQuery,
-    isGlpQuery ? Math.max(5, Math.ceil(maxResults * 0.5)) : 3
+    isGlpQuery ? 5 : 3
   );
 
-  const glpDocs: RAGDocument[] = glpPassages.map((gp) => ({
+  const glpBookDocs: RAGDocument[] = glpBookPassages.map((gp) => ({
     title: gp.title,
     category: 'GLP-1 Clinical Library',
     score: gp.score,
     text: gp.text,
+  }));
+
+  const glpVideoPassages = searchGlpTranscriptPassages(
+    cleanQuery,
+    tokens,
+    tokenList,
+    isGlpQuery,
+    isGlpQuery ? 5 : 3
+  );
+
+  const glpVideoDocs: RAGDocument[] = glpVideoPassages.map((vp) => ({
+    title: vp.title,
+    category: 'GLP-1 Video Lecture',
+    score: vp.score,
+    url: vp.url,
+    text: vp.text,
   }));
 
   // Deduplicate core matched docs first
@@ -472,23 +489,32 @@ export function searchInternalKnowledge(
     }
   }
 
-  // When query involves GLP / GLP-1 / incretins, ALWAYS ensure top GLP-1 Clinical Library book chapters
-  // are included alongside PepTalk's monographs, protocols, and masterclasses so neither crowds out the other.
-  if (isGlpQuery && glpDocs.length > 0) {
+  // When query involves GLP / GLP-1 / incretins, guarantee balanced retrieval across ALL THREE pillars:
+  // (1) PepTalk Core Monographs/Protocols/Masterclasses, (2) 5 GLP-1 Clinical Books, and (3) 29 GLP-1 Video Lectures
+  if (isGlpQuery && (glpBookDocs.length > 0 || glpVideoDocs.length > 0)) {
     const meaningfulCore = dedupedCore.filter((d) => d.score >= 24);
-    const targetGlpSlots = Math.min(glpDocs.length, Math.max(5, Math.floor(maxResults / 2)));
-    const targetCoreSlots = Math.max(0, maxResults - targetGlpSlots);
+    const perGlpBucket = Math.max(3, Math.floor(maxResults / 3));
+    const targetBookSlots = Math.min(glpBookDocs.length, perGlpBucket);
+    const targetVideoSlots = Math.min(glpVideoDocs.length, perGlpBucket);
+    const targetCoreSlots = Math.max(0, maxResults - targetBookSlots - targetVideoSlots);
 
     const combined: RAGDocument[] = [
       ...meaningfulCore.slice(0, targetCoreSlots),
-      ...glpDocs.slice(0, targetGlpSlots),
+      ...glpBookDocs.slice(0, targetBookSlots),
+      ...glpVideoDocs.slice(0, targetVideoSlots),
     ];
 
-    // Backfill if core had fewer meaningful matches than targetCoreSlots
+    // Backfill remaining capacity from highest-scoring remaining GLP book/video/core hits
     if (combined.length < maxResults) {
-      for (const extraGlp of glpDocs.slice(targetGlpSlots)) {
-        if (!combined.some((c) => c.title === extraGlp.title)) {
-          combined.push(extraGlp);
+      const leftovers = [
+        ...glpVideoDocs.slice(targetVideoSlots),
+        ...glpBookDocs.slice(targetBookSlots),
+        ...meaningfulCore.slice(targetCoreSlots),
+      ].sort((a, b) => b.score - a.score);
+
+      for (const extra of leftovers) {
+        if (!combined.some((c) => c.title === extra.title)) {
+          combined.push(extra);
           if (combined.length >= maxResults) break;
         }
       }
@@ -498,9 +524,9 @@ export function searchInternalKnowledge(
     return combined;
   }
 
-  // Non-GLP query: allow high-confidence GLP-1 book hits (e.g. "food noise", "visceral toxic fat", "mayo clinic diet") to compete naturally
-  const strongNonGlpBookHits = glpDocs.filter((d) => d.score >= 42);
-  const merged = [...dedupedCore, ...strongNonGlpBookHits].sort((a, b) => b.score - a.score);
+  // Non-GLP query: allow high-confidence GLP-1 book & video lecture hits to compete naturally
+  const strongNonGlpHits = [...glpBookDocs, ...glpVideoDocs].filter((d) => d.score >= 42);
+  const merged = [...dedupedCore, ...strongNonGlpHits].sort((a, b) => b.score - a.score);
 
   const finalDocs: RAGDocument[] = [];
   const finalSeen = new Set<string>();
