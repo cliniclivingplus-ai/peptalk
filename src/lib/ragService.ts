@@ -50,6 +50,14 @@ const COMMON_ALIASES: Record<string, string[]> = {
   survodutide: ['glucagon', 'glp-1'],
   mazdutide: ['glucagon', 'glp-1'],
   amycretin: ['amylin', 'glp-1'],
+  maritide: ['monthly glp-1', 'gip', 'glp-1'],
+  danuglipron: ['oral glp-1', 'glp-1'],
+  pemvidutide: ['glucagon', 'glp-1', 'mash'],
+  microdosing: ['microdose', 'low dose', 'titration', 'personalized dosing', 'glp-1'],
+  microdose: ['microdosing', 'low dose', 'titration', 'personalized dosing', 'glp-1'],
+  sarcopenia: ['muscle loss', 'lean mass', 'fat-free mass', 'protein', 'resistance training'],
+  hfpef: ['heart failure', 'cardiovascular', 'tirzepatide', 'ventricular remodeling'],
+  abcd: ['adiposity-based chronic disease', 'complication-centric', 'obesity'],
   'bpc-157': ['bpc', 'body protection compound', 'wolverine stack', 'gut healing', 'bpc157', 'ibc-156', 'ibc156', 'bpc156', 'bpc-156', 'ibc-157', 'ibc157'],
   bpc: ['bpc-157', 'wolverine stack', 'bpc157'],
   'ibc-156': ['bpc-157', 'bpc', 'wolverine stack', 'body protection compound'],
@@ -115,11 +123,11 @@ const CANONICAL_PEPTIDES = [
   'ozempic', 'wegovy', 'mounjaro', 'zepbound', 'rybelsus', 'saxenda', 'orforglipron',
   'cjc-1295', 'ipamorelin', 'sermorelin', 'tesamorelin', 'aod-9604', 'epithalon', 'mots-c',
   'selank', 'semax', 'kpv', 'll-37', 'ghk-cu', 'nad+', 'pt-141', 'melanotan-2',
-  'cagrilintide', 'amycretin', 'mazdutide', 'survodutide',
+  'cagrilintide', 'amycretin', 'mazdutide', 'survodutide', 'maritide', 'danuglipron', 'pemvidutide',
 ];
 
 const GLP_TRIGGER_REGEX =
-  /\b(glp|glp-?1|glp-?ra|glp-?3rt|incretin|semaglutide|ozempic|wegovy|rybelsus|tirzepatide|mounjaro|zepbound|retatrutide|liraglutide|saxenda|victoza|dulaglutide|trulicity|exenatide|byetta|cagrilintide|cagrisema|orforglipron|survodutide|mazdutide|amycretin|food\s+noise|anti-?obesity|weight-?loss\s+(?:drug|drugs|med|meds|medication|medications)|sowell)\b/i;
+  /\b(glp|glp-?1|glp-?ra|glp-?3rt|incretin|semaglutide|ozempic|wegovy|rybelsus|tirzepatide|mounjaro|zepbound|retatrutide|liraglutide|saxenda|victoza|dulaglutide|trulicity|exenatide|byetta|cagrilintide|cagrisema|orforglipron|survodutide|mazdutide|amycretin|maritide|danuglipron|pemvidutide|food\s+noise|sulfur\s+burps|ozempic\s+face|adiposity-?based|anti-?obesity|(?:weight-?loss|obesity)\s+(?:drug|drugs|med|meds|medication|medications|therapy|therapies|pharmacotherapy)|sowell)\b/i;
 
 function normalizeGlpVariants(input: string): string {
   return input
@@ -155,7 +163,7 @@ function getLevenshteinDistance(a: string, b: string): number {
 
 export function searchInternalKnowledge(
   query: string,
-  maxResults: number = 12,
+  maxResults: number = 15,
   conversationContext: string = ''
 ): RAGDocument[] {
   const cleanQuery = normalizeGlpVariants(query);
@@ -446,13 +454,13 @@ export function searchInternalKnowledge(
     }
   }
 
-  // 6. Search GLP-1 Clinical Library (5 .md books) AND GLP-1 Video & Podcast Lectures (29 transcripts)
+  // 6. Search GLP-1 Clinical Library (5 .md books) AND GLP-1 Video & Podcast Lectures (53 transcripts)
   const glpBookPassages = searchGlpPassages(
     cleanQuery,
     tokens,
     tokenList,
     isGlpQuery,
-    isGlpQuery ? 5 : 3
+    isGlpQuery ? 6 : 3
   );
 
   const glpBookDocs: RAGDocument[] = glpBookPassages.map((gp) => ({
@@ -467,7 +475,7 @@ export function searchInternalKnowledge(
     tokens,
     tokenList,
     isGlpQuery,
-    isGlpQuery ? 5 : 3
+    isGlpQuery ? 7 : 4
   );
 
   const glpVideoDocs: RAGDocument[] = glpVideoPassages.map((vp) => ({
@@ -490,12 +498,11 @@ export function searchInternalKnowledge(
   }
 
   // When query involves GLP / GLP-1 / incretins, guarantee balanced retrieval across ALL THREE pillars:
-  // (1) PepTalk Core Monographs/Protocols/Masterclasses, (2) 5 GLP-1 Clinical Books, and (3) 29 GLP-1 Video Lectures
+  // (1) PepTalk Core Monographs/Protocols/Masterclasses, (2) 5 GLP-1 Clinical Books, and (3) 53 GLP-1 Video & Podcast Lectures
   if (isGlpQuery && (glpBookDocs.length > 0 || glpVideoDocs.length > 0)) {
     const meaningfulCore = dedupedCore.filter((d) => d.score >= 24);
-    const perGlpBucket = Math.max(3, Math.floor(maxResults / 3));
-    const targetBookSlots = Math.min(glpBookDocs.length, perGlpBucket);
-    const targetVideoSlots = Math.min(glpVideoDocs.length, perGlpBucket);
+    const targetVideoSlots = Math.min(glpVideoDocs.length, Math.max(4, Math.ceil(maxResults * 0.4)));
+    const targetBookSlots = Math.min(glpBookDocs.length, Math.max(3, Math.floor(maxResults * 0.33)));
     const targetCoreSlots = Math.max(0, maxResults - targetBookSlots - targetVideoSlots);
 
     const combined: RAGDocument[] = [

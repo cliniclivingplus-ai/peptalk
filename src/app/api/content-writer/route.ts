@@ -85,7 +85,7 @@ export async function POST(req: NextRequest) {
           .join(' ')
       : '';
 
-    const relevantDocs: RAGDocument[] = searchInternalKnowledge(searchQuery, 12, recentWriterContext);
+    const relevantDocs: RAGDocument[] = searchInternalKnowledge(searchQuery, 15, recentWriterContext);
     const relevantSupplements: RAGDocument[] = searchSupplementVault(searchQuery, 4);
 
     const internalContext =
@@ -111,7 +111,7 @@ Your job is to take a content writer's raw idea and turn it into publication-rea
 
 === HOW YOU WORK ===
 1. **Scientific Grounding (Dual-Source):**
-   - Ground every mechanism, protocol concept, and safety point in BOTH the **Internal PepTalk Knowledge Base** (including the **GLP-1 Clinical Library** books when writing about GLP-1s, obesity, food noise, semaglutide, tirzepatide, retatrutide, nutrition, or weight maintenance) below AND **peer-reviewed clinical/scientific literature** (PubMed, clinical trials, endocrinology & pharmacology consensus).
+   - Ground every mechanism, protocol concept, and safety point in BOTH the **Internal PepTalk Knowledge Base** (including the **5 GLP-1 Clinical Library Books** and **53 GLP-1 Specialist Video & Podcast Lectures** when writing about GLP-1s, obesity medications, food noise, semaglutide, tirzepatide, retatrutide, side-effect management, muscle preservation, nutrition, or weight maintenance) below AND **peer-reviewed clinical/scientific literature** (PubMed, clinical trials, endocrinology & pharmacology consensus).
    - Never fabricate study names or fake statistics. If evidence is preclinical/animal-only (e.g., BPC-157), frame it honestly and responsibly ("preclinical studies suggest...", "clinicians observe...").
 
 2. **World-Class Copywriting, Phrasing & Framing:**

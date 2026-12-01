@@ -50,7 +50,7 @@ const LOADING_STAGES = [
   },
   {
     phase: 'Retrieving',
-    detail: 'Cross-referencing monographs, GLP-1 clinical books, protocols & masterclasses...',
+    detail: 'Cross-referencing monographs, GLP-1 clinical books, specialist podcasts & masterclasses...',
     icon: Search,
     color: '#3B82F6',
   },

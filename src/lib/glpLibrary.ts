@@ -369,11 +369,15 @@ export function searchGlpTranscriptPassages(
       }
     }
 
-    // For broad "tell me about glp" overview queries, surface flagship Grand Rounds / overview lectures
+    // For broad "tell me about glp" overview queries, surface flagship Grand Rounds & clinical podcast lectures
     if (isGlpQuery && specificTokens.length === 0) {
       if (
         p.metaLower.includes('grand rounds') ||
         p.metaLower.includes('curbsiders') ||
+        p.metaLower.includes('discovery of glp-1') ||
+        p.metaLower.includes('origins of the incretin') ||
+        p.metaLower.includes('managing adverse effects') ||
+        p.metaLower.includes('adiposity-based chronic disease') ||
         p.metaLower.includes('brain reward') ||
         p.metaLower.includes('common clinical mistakes')
       ) {
@@ -398,13 +402,17 @@ export function searchGlpTranscriptPassages(
 
     videoCounts.set(item.passage.transcriptId, used + 1);
 
+    const isYt = /youtube\.com|youtu\.be/i.test(item.passage.url);
+    const kindPrefix = isYt ? 'GLP-1 Lecture' : 'GLP-1 Podcast';
+    const headerLabel = isYt ? 'GLP-1 Clinical Video Lecture' : 'GLP-1 Clinical Podcast';
+
     selected.push({
-      title: `GLP-1 Lecture: ${item.passage.title} (${item.passage.speaker.split('(')[0].trim()}, ${item.passage.timestampRange})`,
+      title: `${kindPrefix}: ${item.passage.title} (${item.passage.speaker.split('(')[0].trim()}, ${item.passage.timestampRange})`,
       score: item.score,
       url: item.passage.url,
       transcriptId: item.passage.transcriptId,
       text: [
-        `GLP-1 Clinical Video/Podcast Lecture: "${item.passage.title}"`,
+        `${headerLabel}: "${item.passage.title}"`,
         `Speaker / Source: ${item.passage.speaker}`,
         `Timestamp Segment: ${item.passage.timestampRange} [${item.passage.category}]`,
         `URL: ${item.passage.url}`,
