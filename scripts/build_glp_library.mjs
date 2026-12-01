@@ -600,7 +600,7 @@ const TRANSCRIPT_METADATA = {
   },
   'getpodcast.com_managing-adverse-effects-of-obesity-medications_949aadbda6': {
     title: 'Managing Adverse Effects of Anti-Obesity Medications',
-    speaker: 'JAMA Clinical Reviews Podcast (Derek Angus, MD, MPH)',
+    speaker: 'Robert Kushner, MD & Mary McDermott, MD (JAMA Clinical Reviews)',
     category: 'Dosing & Side Effects',
     overview:
       'JAMA clinical review synthesizing evidence-based prevention, counseling, dietary modification, and dose-adjustment protocols for gastrointestinal, biliary, and nutritional adverse events on GLP-1 therapy.',
@@ -611,6 +611,174 @@ const TRANSCRIPT_METADATA = {
     category: 'Nutrition, Protein & Exercise',
     overview:
       'In-depth clinical nutrition and medical podcast examining trial vs. real-world titration, lean body mass preservation, protein and fiber targets, GI side-effect mitigation, and maintenance strategies.',
+  },
+  'www.globalplayer.com_7Drrbh8': {
+    title: 'Obesity Isn’t a Willpower Problem: Neurobiology & Role of GLP-1s',
+    speaker: 'Spencer Nadolsky, DO & Tyna Moore, ND, DC (The Dr. Tyna Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Clinical conversation examining why obesity is driven by neurohormonal regulation rather than willpower, alongside real-world GLP-1 prescribing, microdosing debates, lean mass preservation, and metabolic resilience.',
+  },
+  'www.hcplive.com_diabetes-dialogue-nutrition-medication-and-treatment-in-obesity-': {
+    title: 'Diabetes Dialogue: Nutrition, Medication & Complication-Centric Obesity Care',
+    speaker: 'Elizabeth Bauer, MD, Diana Isaacs, PharmD & Natalie Bellini, DNP (HCPLive)',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'AACE clinical review of the updated adiposity-based chronic disease algorithm, complication-targeted pharmacotherapy (MASLD/MASH, OSA, diabetes), emerging dual/combination incretins (mazdutide, CagriSema), GI tolerability, and post-bariatric GLP-1 use.',
+  },
+  'pocketcasts.com_4d7b0d68-4557-4774-868e-43857cf3337b': {
+    title: 'GLP-1 Side Effects Aren’t Inevitable: Clinical Prevention & Troubleshooting',
+    speaker: 'Matthea Rentea, MD & Elizabeth McGann (The Holistic GLP-1 Podcast)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Board-certified obesity medicine physician Dr. Matthea Rentea details proactive prevention and clinical management of nausea, constipation, reflux, fatigue, and food aversions through individualized titration, meal timing, and hydration.',
+  },
+  'pocketcasts.com_f830b9f6-c6e0-45eb-a229-c867e710052a': {
+    title: 'Nutrition for Endogenous Satiety, Gut Hormones & Weight Loss',
+    speaker: 'Federica Amati, PhD, MPH, RNutr & Simon Hill (The Proof Podcast)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'Deep dive into dietary satiety signaling, intact cellular fiber, protein distribution, polyphenol-rich whole foods, ultra-processed food engineering, and nutritional foundations supporting sustainable weight management alongside or beyond GLP-1 therapy.',
+  },
+  'obesity-a-disease.castos.com_episode-51-clinical-conversations-better-together-e': {
+    title: 'Better Together: Combination Pharmacotherapy for Obesity Management',
+    speaker: 'Angela Fitch, MD & Nicholas Pennings, DO (Obesity Medicine Association)',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Obesity Medicine Association leaders Dr. Angela Fitch and Dr. Nicholas Pennings explore multi-pathway combination anti-obesity therapies, pairing GLP-1 agonists with complementary agents to overcome plateaus and address heterogeneous pathophysiology.',
+  },
+  'podcasts.apple.com_id1823944404_ep01': {
+    title: 'GLP-1 Receptor Agonists, Brain Appetite Pathways & Weight Regain (Ep. 01)',
+    speaker: 'Michael Schwartz, MD (University of Washington · The GLP-1 Podcast Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Neuroendocrinologist Dr. Michael Schwartz explains central hypothalamic appetite regulation, continuous receptor activation by long-acting GLP-1 agonists, adaptive metabolic defense during weight loss, and strategies to prevent post-treatment regain.',
+  },
+  'podcasts.apple.com_id1823944404_ep02': {
+    title: 'Origins of the Incretin Effect, GLP-1 Discovery & Multi-Agonists (Ep. 02)',
+    speaker: 'Michael Nauck, MD (Ruhr-University Bochum · The GLP-1 Podcast Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Incretin pioneer Dr. Michael Nauck traces the scientific foundation of the incretin effect, DPP-4 vs. GLP-1 receptor pharmacology, cardiovascular protection, and the transition toward next-generation dual and triple agonists.',
+  },
+  'podcasts.apple.com_id1823944404_ep03': {
+    title: 'Discovery of GLP-1 & Molecular Mechanisms in Modern Medicine (Ep. 03)',
+    speaker: 'Jens Juul Holst, MD, DMSc (University of Copenhagen · The GLP-1 Podcast Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'GLP-1 co-discoverer Dr. Jens Juul Holst details the discovery of glucagon-like peptide-1, postprandial insulin and glucagon regulation, gut-brain satiety signaling, cardiovascular outcomes, and broader systemic effects.',
+  },
+  'podcasts.apple.com_id1823944404_ep04': {
+    title: 'Next-Generation Dual/Triple Agonists, Oral GLP-1s & Titration (Ep. 04)',
+    speaker: 'Ken Fujioka, MD (Scripps Clinic · The GLP-1 Podcast Show)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Clinical trialist Dr. Ken Fujioka examines multi-hormone satiety combinations, glucagon receptor integration, oral GLP-1 alternatives, practical dose-titration pacing for nausea mitigation, and long-term weight maintenance.',
+  },
+  'podcasts.apple.com_id1823944404_ep05': {
+    title: 'Clinical Nutrition, Meal Timing & Muscle Preservation on GLP-1s (Ep. 05)',
+    speaker: 'Melissa Mitri, MS, RD (The GLP-1 Podcast Show)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'Registered dietitian Melissa Mitri outlines practical nutrition counseling for reduced-appetite GLP-1 patients: prioritizing nutrient density over calorie counting, meal timing for GI relief, protein targets, and sustainable habit formation.',
+  },
+  'podcasts.apple.com_id1823944404_ep06': {
+    title: 'GLP-1 Game Changers: Chronic Disease Care, Surgery & Stigma (Ep. 06)',
+    speaker: 'Caroline Apovian, MD (Harvard Medical School · The GLP-1 Podcast Show)',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Harvard obesity medicine leader Dr. Caroline Apovian discusses adipose tissue inflammation, comparing modern incretins with metabolic surgery, cardiovascular outcome evidence, access barriers, and risks of unsupervised cosmetic use.',
+  },
+  'podcasts.apple.com_id1823944404_ep07': {
+    title: 'Personalized GLP-1 Dosing Strategy & Metabolic Signaling (Ep. 07)',
+    speaker: 'Catherine Toomer, MD (Total Weight Care Institute · The GLP-1 Podcast Show)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Drawing on 15+ years of GLP-1 clinical prescribing, Dr. Catherine Toomer covers individualized dosing schedules, insulin resistance reversal, central hunger signaling, and proactive gastrointestinal side-effect management.',
+  },
+  'podcasts.apple.com_id1823944404_ep08': {
+    title: 'GLP-1 Microdosing Strategy, Biomarkers & Cardiometabolic Health (Ep. 08)',
+    speaker: 'Jason Itri, MD, PhD (Longevity Health Clinic · The GLP-1 Podcast Show)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Dr. Jason Itri evaluates lower-dose precision GLP-1 prescribing for cardiometabolic optimization, systemic inflammation, insulin sensitivity, impulsive eating control, biomarker tracking, and lean mass protection.',
+  },
+  'podcasts.apple.com_id1823944404_ep09': {
+    title: 'Preserving Skeletal Muscle & Bone Mass During GLP-1 Treatment (Ep. 09)',
+    speaker: 'Sandra Christensen, MSN, ARNP, FOMA (The GLP-1 Podcast Show)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'OMA trustee Sandra Christensen distinguishes fat mass from fat-free mass loss on GLP-1 therapy, detailing sarcopenia and bone-density safeguards, protein distribution, progressive resistance training, and body-composition monitoring.',
+  },
+  'podcasts.apple.com_id1823944404_ep10': {
+    title: 'Evolution of GLP-1 Science, Glucagon & Multi-Agonist Design (Ep. 10)',
+    speaker: 'Richard DiMarchi, PhD (Indiana University · The GLP-1 Podcast Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Peptide therapeutics pioneer Dr. Richard DiMarchi explores molecular engineering of single, dual, and triple agonists, explaining how balanced glucagon and GIP co-agonism enhances hepatic lipid clearance and energy expenditure.',
+  },
+  'podcasts.apple.com_id1823944404_ep11': {
+    title: 'Tirzepatide, HFpEF Heart Failure Outcomes & Cardiac Remodeling (Ep. 11)',
+    speaker: 'Christopher Kramer, MD (UVA Cardiology · The GLP-1 Podcast Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'UVA Cardiology Chief Dr. Christopher Kramer reviews tirzepatide cardiovascular and HFpEF trial data (~50% reduction in heart-failure events), epicardial adipose reduction, left-ventricular remodeling, and exercise tolerance.',
+  },
+  'podcasts.apple.com_id1823944404_ep12': {
+    title: 'Adiposity-Based Chronic Disease (ABCD) & Complication-Centric Care (Ep. 12)',
+    speaker: 'W. Timothy Garvey, MD (UAB Endocrinology · The GLP-1 Podcast Show)',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Guideline author Dr. Timothy Garvey explains the Adiposity-Based Chronic Disease diagnostic framework, staging obesity by organ complications rather than BMI alone, and matching second-generation GLP-1s to patient comorbidities.',
+  },
+  'podcasts.apple.com_id1823944404_ep13': {
+    title: 'Weight Health, Body Composition & Personalized Nutrition on GLP-1s (Ep. 13)',
+    speaker: 'Ashley Koff, RD (The Better Nutrition Program · The GLP-1 Podcast Show)',
+    category: 'Nutrition, Protein & Exercise',
+    overview:
+      'Dietitian Ashley Koff breaks down weight health vs. scale weight, optimizing digestive function and hydration on incretins, individualized protein pacing, and tracking functional body-composition markers.',
+  },
+  'podcasts.apple.com_id1823944404_ep14': {
+    title: 'Understanding GIP & Glucagon Signaling in Multi-Receptor Agonism (Ep. 14)',
+    speaker: 'Jon Campbell, PhD (Duke University · The GLP-1 Podcast Show)',
+    category: 'Pharmacology & Mechanisms',
+    overview:
+      'Duke islet biologist Dr. Jon Campbell examines pancreatic and central GIP biology, weight-independent glycemic actions, hepatic glucagon signaling, and why multi-receptor incretin agonists outperform mono-agonists.',
+  },
+  'podcasts.apple.com_id1823944404_ep15': {
+    title: 'GLP-1 Care, Menopause Metabolism & Muscle Health in Midlife Women (Ep. 15)',
+    speaker: 'Michelle Gordon, MD (Thrive Span Medical · The GLP-1 Podcast Show)',
+    category: 'Mindset & Special Populations',
+    overview:
+      'Board-certified obesity physician Dr. Michelle Gordon discusses perimenopausal and menopausal visceral adiposity, estrogen shifts, pairing hormone therapy with GLP-1s, slower weight-loss pacing, protein, fiber, and resistance training.',
+  },
+  'podcasts.apple.com_id1823944404_ep16': {
+    title: 'GLP-1 Receptor Agonists & Semaglutide in Alcohol Use Disorder (Ep. 16)',
+    speaker: 'Anders Fink-Jensen, MD, DMSc (University of Copenhagen · The GLP-1 Podcast Show)',
+    category: 'Mindset & Special Populations',
+    overview:
+      'Psychopharmacology professor Dr. Anders Fink-Jensen reviews randomized clinical trial findings showing semaglutide reduces alcohol craving, total alcohol intake, and heavy drinking days via central reward modulation.',
+  },
+  'podcasts.apple.com_id1823944404_ep17': {
+    title: 'Personalizing GLP-1 Dosing: Pharmacokinetics & Titration Models (Ep. 17)',
+    speaker: 'Ian Justl Ellis, MD (Voafit · The GLP-1 Podcast Show)',
+    category: 'Dosing & Side Effects',
+    overview:
+      'Dr. Ian Justl Ellis explains weekly GLP-1 half-life accumulation, pharmacokinetic steady states, inter-individual response variability, and guiding dose adjustments using appetite, GI tolerability, and objective body-composition trends.',
+  },
+  'podcasts.apple.com_id1823944404_ep18': {
+    title: 'Obesity Care Beyond Weight Loss: Health-First Goals & Long-Term Therapy (Ep. 18)',
+    speaker: 'Michael Crotty, MD (My Best Weight · The GLP-1 Podcast Show)',
+    category: 'Stopping & Maintenance',
+    overview:
+      'Irish obesity clinical lead Dr. Michael Crotty outlines health-centered chronic obesity management, setting realistic expectations, preventing side effects through flexible dosing, movement for lean mass, and long-term maintenance.',
+  },
+  'podcasts.apple.com_id1823944404_ep19': {
+    title: 'Precision GLP-1 Prescribing & Predictors of Treatment Response (Ep. 19)',
+    speaker: 'Paul Franks, PhD (Queen Mary University of London · The GLP-1 Podcast Show)',
+    category: 'Candidacy, Labs & Prescribing',
+    overview:
+      'Precision medicine professor Dr. Paul Franks examines biological, genetic, and behavioral heterogeneity in GLP-1 receptor agonist outcomes, limits of polygenic prediction, and equitable precision prescribing frameworks.',
   },
 };
 
@@ -624,7 +792,17 @@ function cleanTranscriptText(raw) {
     .replace(/\b(?:wiggoi|weigovi|wegovi)\b/gi, 'Wegovy')
     .replace(/\b(?:mangaro|bongjaro|monjaro)\b/gi, 'Mounjaro')
     .replace(/\b(?:ozic|obsempic)\b/gi, 'Ozempic')
-    .replace(/\bsemi-?glutide\b/gi, 'semaglutide')
+    .replace(/\b(?:semi-?glutide|semagletide|some\s+agglotide)\b/gi, 'semaglutide')
+    .replace(/\bmazda\s+tide\b/gi, 'mazdutide')
+    .replace(/\bkangaroo-?linitide\b/gi, 'cagrilintide')
+    .replace(/\bmeritide\b/gi, 'MariTide')
+    .replace(/\bmatt\s+foreman\b/gi, 'metformin')
+    .replace(/\bodansetron\b/gi, 'ondansetron')
+    .replace(/\bcomposane\b/gi, 'Compazine')
+    .replace(/\bfenergan\b/gi, 'Phenergan')
+    .replace(/\bfentamine\s+to\s+a\s+pyramid\b/gi, 'phentermine-topiramate')
+    .replace(/\b(?:if\s+you're\s+)?appropriate\s+on\s+natrexone\b/gi, 'bupropion-naltrexone')
+    .replace(/\banti-abstee\b/gi, 'anti-obesity')
     .replace(/\bseroriatic\b/gi, 'psoriatic')
     .replace(/\bfenine\b/gi, 'phentermine')
     .replace(/\bYastasterball\b/gi, 'Jastreboff')
@@ -893,8 +1071,8 @@ const tsContent = `import { Compound } from '@/types';
 
 /**
  * Generated from:
- *  - 5 GLP-1 clinical .md books in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP
- *  - 29 GLP-1 video & podcast transcripts in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP\\transcripts
+ *  - ${books.length} GLP-1 clinical .md books in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP
+ *  - ${transcripts.length} GLP-1 video & podcast transcripts in C:\\Peptide\\KB_PDF\\Youetube_videos_Transcripts\\GLP\\transcripts
  * Full chapter and transcript bodies live server-side in glpLibrary.json (served via /api/glp-library and indexed in ragService.ts).
  */
 export const glpInfoItems: Compound[] = ${JSON.stringify(glpInfoItems, null, 2)};

@@ -319,7 +319,7 @@ export function searchGlpPassages(
 }
 
 /**
- * Searches all passages across the 29 GLP-1 clinical video & podcast transcripts
+ * Searches all passages across the GLP-1 clinical video & podcast transcripts
  */
 export function searchGlpTranscriptPassages(
   cleanQuery: string,
