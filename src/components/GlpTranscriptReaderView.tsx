@@ -39,12 +39,14 @@ interface GlpTranscriptReaderViewProps {
   item: Compound;
   onBack: () => void;
   onAskAi?: (promptTopic: string) => void;
+  onSessionExpired?: (reason?: string) => void;
 }
 
 export default function GlpTranscriptReaderView({
   item,
   onBack,
   onAskAi,
+  onSessionExpired,
 }: GlpTranscriptReaderViewProps) {
   const transcriptId = item.id || '';
   const [transcript, setTranscript] = useState<GlpTranscriptData | null>(null);
@@ -62,9 +64,13 @@ export default function GlpTranscriptReaderView({
     setSeekSeconds(null);
 
     fetch(`/api/glp-library?transcriptId=${encodeURIComponent(transcriptId)}`)
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
         if (cancelled) return;
+        if (res.status === 401 || data?.error === 'UNAUTHORIZED') {
+          if (onSessionExpired) onSessionExpired('Your login session expired. Please sign back in to continue.');
+          return;
+        }
         if (data?.transcript) {
           setTranscript(data.transcript);
         } else {

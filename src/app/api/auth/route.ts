@@ -225,9 +225,12 @@ export async function POST(request: NextRequest) {
         updatedAt: new Date().toISOString(),
       });
 
-      // Clear rate limit & issue authenticated session
+      // Clear rate limit & issue single-device authenticated session
       clearRateLimit(rateLimitKey);
-      const token = createSessionToken(email, rememberMe);
+      const sessionId = crypto.randomUUID();
+      const userAgent = request.headers.get('user-agent') || '';
+      await setActiveDeviceSession(email, sessionId, userAgent);
+      const token = createSessionToken(email, rememberMe, sessionId);
       const maxAgeSeconds = rememberMe ? 7 * 24 * 60 * 60 : 24 * 60 * 60;
 
       const response = NextResponse.json(
@@ -287,9 +290,12 @@ export async function POST(request: NextRequest) {
         updatedAt: new Date().toISOString(),
       });
 
-      // Clear rate limit & issue authenticated session
+      // Clear rate limit & issue single-device authenticated session
       clearRateLimit(rateLimitKey);
-      const token = createSessionToken(email, rememberMe);
+      const sessionId = crypto.randomUUID();
+      const userAgent = request.headers.get('user-agent') || '';
+      await setActiveDeviceSession(email, sessionId, userAgent);
+      const token = createSessionToken(email, rememberMe, sessionId);
       const maxAgeSeconds = rememberMe ? 7 * 24 * 60 * 60 : 24 * 60 * 60;
 
       const response = NextResponse.json(

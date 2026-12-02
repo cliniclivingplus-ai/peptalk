@@ -42,12 +42,14 @@ interface GlpBookReaderViewProps {
   item: Compound;
   onBack: () => void;
   onAskAi?: (promptTopic: string) => void;
+  onSessionExpired?: (reason?: string) => void;
 }
 
 export default function GlpBookReaderView({
   item,
   onBack,
   onAskAi,
+  onSessionExpired,
 }: GlpBookReaderViewProps) {
   const bookId = item.bookId || item.id || '';
   const initialChapterIdx = typeof item.chapterIndex === 'number' ? item.chapterIndex : 0;
@@ -70,9 +72,13 @@ export default function GlpBookReaderView({
     setError('');
 
     fetch(`/api/glp-library?bookId=${encodeURIComponent(bookId)}`)
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
         if (cancelled) return;
+        if (res.status === 401 || data?.error === 'UNAUTHORIZED') {
+          if (onSessionExpired) onSessionExpired('Your login session expired. Please sign back in to continue.');
+          return;
+        }
         if (data?.book) {
           setBook(data.book);
         } else {

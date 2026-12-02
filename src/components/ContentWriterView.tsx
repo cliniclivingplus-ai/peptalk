@@ -26,6 +26,7 @@ import ClinicalMarkdown from './ClinicalMarkdown';
 interface ContentWriterViewProps {
   apiKey: string;
   onOpenApiKey: () => void;
+  onSessionExpired?: (reason?: string) => void;
 }
 
 interface StudioEntry {
@@ -95,7 +96,7 @@ function createEmptyProject(): StudioProject {
   };
 }
 
-export default function ContentWriterView({ apiKey, onOpenApiKey }: ContentWriterViewProps) {
+export default function ContentWriterView({ apiKey, onOpenApiKey, onSessionExpired }: ContentWriterViewProps) {
   const [projects, setProjects] = useState<StudioProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
@@ -241,6 +242,15 @@ export default function ContentWriterView({ apiKey, onOpenApiKey }: ContentWrite
 
       const data = await res.json();
       if (!res.ok || data.error) {
+        if (res.status === 401 || data.error === 'UNAUTHORIZED') {
+          setIsLoading(false);
+          if (onSessionExpired) {
+            onSessionExpired(
+              data.message || 'Your login session has expired. Please sign back in to continue.'
+            );
+          }
+          return;
+        }
         if (data.error === 'MISSING_API_KEY') onOpenApiKey();
         setError(data.message || 'Failed to generate response.');
         setIsLoading(false);

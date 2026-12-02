@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchInternalKnowledge, searchSupplementVault, RAGDocument } from '@/lib/ragService';
 import { verifySessionToken, isValidClinicEmail, SESSION_COOKIE_NAME } from '@/lib/auth';
+import { isActiveDeviceSession } from '@/lib/sessionStore';
 import { logActivity } from '@/lib/activityStore';
 
 export const runtime = 'nodejs';
@@ -31,10 +32,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: 'UNAUTHORIZED',
-          message: 'Access restricted: Please authenticate with your authorized @cliniclivingplus.com email address.',
+          expired: true,
+          message: 'Your login session has expired. Please sign back in with your @cliniclivingplus.com email to continue.',
         },
         { status: 401 }
       );
+    }
+
+    const stillActive = await isActiveDeviceSession(session.email, session.sessionId);
+    if (!stillActive) {
+      const kickedRes = NextResponse.json(
+        {
+          error: 'UNAUTHORIZED',
+          kicked: true,
+          message: 'You were signed out because your account was logged in on another device (One ID · One Device policy).',
+        },
+        { status: 401 }
+      );
+      kickedRes.cookies.set({
+        name: SESSION_COOKIE_NAME,
+        value: '',
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 0,
+      });
+      return kickedRes;
     }
 
     const body = await req.json();

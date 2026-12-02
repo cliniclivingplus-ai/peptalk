@@ -20,10 +20,12 @@ import AdminPortalModal from './AdminPortalModal';
 
 interface LoginViewProps {
   onLoginSuccess: (user: { email: string; domain: string }) => void;
+  sessionNotice?: string | null;
+  prefillEmail?: string;
 }
 
-export default function LoginView({ onLoginSuccess }: LoginViewProps) {
-  const [email, setEmail] = useState('');
+export default function LoginView({ onLoginSuccess, sessionNotice = null, prefillEmail = '' }: LoginViewProps) {
+  const [email, setEmail] = useState(prefillEmail);
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
@@ -478,6 +480,26 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
                 Enter your clinic email and this week&apos;s password to continue.
               </p>
             </div>
+
+            {/* Session Expired / Signed Out Notice */}
+            {sessionNotice && !errorMessage && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.65rem 0.85rem',
+                background: '#FFFBEB',
+                border: '1px solid #FDE68A',
+                borderRadius: '10px',
+                color: '#92400E',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                marginBottom: '1.25rem'
+              }}>
+                <AlertCircle size={16} style={{ flexShrink: 0, color: '#D97706' }} />
+                <span>{sessionNotice}</span>
+              </div>
+            )}
 
             {/* Inline Error Alerts */}
             {errorMessage && (

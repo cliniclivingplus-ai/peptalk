@@ -38,6 +38,8 @@ const LEGACY_STORAGE_KEY = 'peptalk_ai_chat_history_v2';
 export default function Home() {
   const [currentUser, setCurrentUser] = useState<{ email: string; domain: string } | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+  const [lastEmail, setLastEmail] = useState<string>('');
 
   const [currentView, setCurrentView] = useState<ViewMode>('chat');
   const [kbActiveTab, setKbActiveTab] = useState<KbTabType>('core');
@@ -74,12 +76,14 @@ export default function Home() {
 
   // Check auth status on initial load
   useEffect(() => {
-    fetch('/api/auth')
+    fetch('/api/auth', { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (data?.authenticated && data?.user) {
           setCurrentUser(data.user);
+          if (data.user.email) setLastEmail(data.user.email);
         } else {
+          if (data?.reason) setSessionNotice(data.reason);
           setCurrentUser(null);
         }
       })
@@ -92,12 +96,23 @@ export default function Home() {
       });
   }, []);
 
+  const handleSessionExpired = (reason?: string) => {
+    if (currentUser?.email) {
+      setLastEmail(currentUser.email);
+    }
+    setSessionNotice(
+      reason || 'Your login session expired. Please sign back in with your clinic email to continue.'
+    );
+    setCurrentUser(null);
+  };
+
   const handleLogout = async () => {
     try {
       await fetch('/api/auth', { method: 'DELETE' });
     } catch (e) {
       console.warn('Logout error:', e);
     }
+    setSessionNotice(null);
     setCurrentUser(null);
   };
 
@@ -205,8 +220,83 @@ export default function Home() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    // Seed initial history entry
-    if (!window.history.state?.view) {
+
+    const findCompoundMatch = (rawKey: string) => {
+      const target = decodeURIComponent(rawKey).trim().toLowerCase();
+      const pool = [...allCompounds, ...clinicalGuides, ...glpInfoItems, ...extraInfoItems];
+      return (
+        pool.find((c) => (c.id || '').toLowerCase() === target || c.name.toLowerCase() === target) ||
+        pool.find((c) => c.name.toLowerCase().includes(target) || target.includes(c.name.toLowerCase())) ||
+        null
+      );
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const qCompound = params.get('compound');
+    const qProtocol = params.get('protocol');
+    const qCourse = params.get('course');
+    const qView = params.get('view');
+    const qPrompt = params.get('q');
+    const hash = window.location.hash || '';
+
+    let handledDeepLink = false;
+
+    if (qView === 'calculator') {
+      if (qCompound) setCalcCompoundName(qCompound);
+      setCurrentView('calculator');
+      window.history.replaceState({ view: 'calculator' }, '', '#calculator');
+      handledDeepLink = true;
+    } else if (qCompound || hash.startsWith('#compound/')) {
+      const key = qCompound || hash.slice('#compound/'.length);
+      const found = findCompoundMatch(key);
+      if (found) {
+        setSelectedCompound(found);
+        setCurrentView('compound_detail');
+        window.history.replaceState(
+          { view: 'compound_detail', compoundId: found.id || found.name },
+          '',
+          `#compound/${encodeURIComponent(found.id || found.name)}`
+        );
+        handledDeepLink = true;
+      }
+    } else if (qProtocol || hash.startsWith('#protocol/')) {
+      const key = decodeURIComponent(qProtocol || hash.slice('#protocol/'.length)).trim().toLowerCase();
+      const found =
+        protocols.find((p) => p.id.toLowerCase() === key || p.name.toLowerCase() === key) ||
+        protocols.find((p) => p.name.toLowerCase().includes(key)) ||
+        null;
+      if (found) {
+        setSelectedProtocol(found);
+        setCurrentView('protocol_detail');
+        window.history.replaceState(
+          { view: 'protocol_detail', protocolId: found.id },
+          '',
+          `#protocol/${encodeURIComponent(found.id)}`
+        );
+        handledDeepLink = true;
+      }
+    } else if (qCourse || hash.startsWith('#course/')) {
+      const key = decodeURIComponent(qCourse || hash.slice('#course/'.length)).trim();
+      const found = courses.find((c) => c.id === key || c.title.toLowerCase() === key.toLowerCase()) || null;
+      if (found) {
+        setSelectedCourse(found);
+        setCurrentView('course_viewer');
+        window.history.replaceState(
+          { view: 'course_viewer', courseId: found.id },
+          '',
+          `#course/${encodeURIComponent(found.id)}`
+        );
+        handledDeepLink = true;
+      }
+    } else if (qPrompt) {
+      setChatPrompt(qPrompt);
+      setCurrentView('chat');
+      window.history.replaceState({ view: 'chat' }, '', '#chat');
+      handledDeepLink = true;
+    }
+
+    // Seed initial history entry if no deep-link matched
+    if (!handledDeepLink && !window.history.state?.view) {
       window.history.replaceState({ view: 'chat', kbTab: 'core' }, '', '#chat');
     }
 
@@ -239,9 +329,29 @@ export default function Home() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // 60-second active time heartbeat + One-ID-One-Device enforcement check
+  // 60-second active time heartbeat + session expiry & One-ID-One-Device enforcement
   useEffect(() => {
     if (!currentUser) return;
+    let lastResumeCheck = Date.now();
+
+    const verifyActiveSessionOnResume = async () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastResumeCheck < 45000) return;
+      lastResumeCheck = Date.now();
+      try {
+        const res = await fetch('/api/auth', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!data?.authenticated) {
+          handleSessionExpired(
+            data?.reason ||
+              'Your login session expired while this tab was idle. Please sign back in to continue.'
+          );
+        }
+      } catch {
+        // Ignore transient offline errors on wake
+      }
+    };
+
     const interval = setInterval(async () => {
       if (document.visibilityState !== 'visible') return;
       try {
@@ -256,16 +366,25 @@ export default function Home() {
         });
         if (res.status === 401) {
           const data = await res.json().catch(() => ({}));
-          if (data?.kicked) {
-            alert('You have been signed out because your account was logged in on another device (One ID · One Device policy).');
-            setCurrentUser(null);
-          }
+          handleSessionExpired(
+            data?.kicked
+              ? 'You were signed out because your account was logged in on another device (One ID · One Device policy).'
+              : 'Your login session expired. Please sign back in with your clinic email to continue.'
+          );
         }
       } catch {
         // Ignore transient network errors
       }
     }, 60000);
-    return () => clearInterval(interval);
+
+    document.addEventListener('visibilitychange', verifyActiveSessionOnResume);
+    window.addEventListener('focus', verifyActiveSessionOnResume);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', verifyActiveSessionOnResume);
+      window.removeEventListener('focus', verifyActiveSessionOnResume);
+    };
   }, [currentUser, currentView]);
 
   const trackActivity = (action: string, detail: string) => {
@@ -446,7 +565,17 @@ export default function Home() {
   }
 
   if (!currentUser) {
-    return <LoginView onLoginSuccess={(u) => setCurrentUser(u)} />;
+    return (
+      <LoginView
+        sessionNotice={sessionNotice}
+        prefillEmail={lastEmail}
+        onLoginSuccess={(u) => {
+          setSessionNotice(null);
+          setLastEmail(u.email);
+          setCurrentUser(u);
+        }}
+      />
+    );
   }
 
   const activeSession = chatSessions.find((s) => s.id === activeSessionId) || chatSessions[0] || null;
@@ -575,6 +704,7 @@ export default function Home() {
               onNewChat={handleNewChat}
               isSidebarOpen={isSidebarOpen}
               onOpenSidebar={() => setIsSidebarOpen(true)}
+              onSessionExpired={handleSessionExpired}
             />
           )}
 
@@ -606,6 +736,7 @@ export default function Home() {
               <GlpBookReaderView
                 item={selectedCompound}
                 onBack={() => setCurrentView('knowledge')}
+                onSessionExpired={handleSessionExpired}
                 onAskAi={(topic) => {
                   setChatPrompt(
                     `Drawing from the PepTalk GLP-1 Clinical Library and internal peptide protocols, provide a comprehensive, actionable clinical breakdown on ${topic}, covering mechanisms, dosing and titration nuances, nutrition and lean-mass protection, side-effect management, and safety considerations.`
@@ -618,6 +749,7 @@ export default function Home() {
               <GlpTranscriptReaderView
                 item={selectedCompound}
                 onBack={() => setCurrentView('knowledge')}
+                onSessionExpired={handleSessionExpired}
                 onAskAi={(topic) => {
                   setChatPrompt(
                     `Synthesizing the PepTalk GLP-1 Lecture Library, clinical books, and internal protocols, provide a detailed clinical summary and actionable physician guidance on ${topic}.`
@@ -698,6 +830,7 @@ export default function Home() {
             <ContentWriterView
               apiKey={effectiveApiKey}
               onOpenApiKey={() => setIsApiKeyOpen(true)}
+              onSessionExpired={handleSessionExpired}
             />
           )}
         </div>

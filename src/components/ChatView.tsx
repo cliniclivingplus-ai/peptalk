@@ -39,6 +39,7 @@ interface ChatViewProps {
   onNewChat?: () => void;
   isSidebarOpen?: boolean;
   onOpenSidebar?: () => void;
+  onSessionExpired?: (reason?: string) => void;
 }
 
 const LOADING_STAGES = [
@@ -92,6 +93,7 @@ export default function ChatView({
   onNewChat,
   isSidebarOpen = true,
   onOpenSidebar,
+  onSessionExpired,
 }: ChatViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(activeSession?.messages || []);
   const [input, setInput] = useState('');
@@ -102,9 +104,18 @@ export default function ChatView({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Sync messages whenever activeSession switches
+  // Sync messages whenever activeSession switches, and restore any unsent prompt after session re-login
   useEffect(() => {
     setMessages(activeSession?.messages || []);
+    try {
+      const savedDraft = sessionStorage.getItem('peptalk_unsent_prompt');
+      if (savedDraft) {
+        setInput(savedDraft);
+        sessionStorage.removeItem('peptalk_unsent_prompt');
+      }
+    } catch {
+      // Ignore storage errors
+    }
   }, [activeSession?.id]);
 
   // Auto-resize textarea to fit multi-line paragraphs up to max-height
@@ -225,6 +236,30 @@ export default function ChatView({
       const data = await response.json();
 
       if (!response.ok || data.error) {
+        if (response.status === 401 || data.error === 'UNAUTHORIZED') {
+          // Roll back optimistic user bubble, preserve draft, and redirect cleanly to Sign-In
+          setMessages(messages);
+          if (activeSession) {
+            onUpdateSession({
+              ...activeSession,
+              messages,
+              updatedAt: Date.now(),
+            });
+          }
+          try {
+            sessionStorage.setItem('peptalk_unsent_prompt', text);
+          } catch {
+            // Ignore storage errors
+          }
+          setInput(text);
+          if (onSessionExpired) {
+            onSessionExpired(
+              data.message || 'Your login session has expired. Please sign back in to continue.'
+            );
+          }
+          return;
+        }
+
         if (data.error === 'MISSING_API_KEY') {
           onOpenApiKey();
           return;
@@ -255,10 +290,16 @@ export default function ChatView({
         });
       }
     } catch (err: any) {
+      const rawMsg = err.message || 'Network connection failed.';
+      const isKeyRelated = /api key|quota|gemini/i.test(rawMsg);
+      const helpLine = isKeyRelated
+        ? 'Please verify your Gemini API key in settings or try again shortly.'
+        : 'Please check your internet connection and try again.';
+
       const errorMsg: ChatMessage = {
         id: 'msg_' + Date.now(),
         role: 'assistant',
-        content: `### Clinical Engine Communication Error\n\n${err.message || 'Network connection failed.'}\n\nPlease check your internet connection or verify your Gemini API key in settings.`,
+        content: `### Clinical Engine Communication Error\n\n${rawMsg}\n\n${helpLine}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
