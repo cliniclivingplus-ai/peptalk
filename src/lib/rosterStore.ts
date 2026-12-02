@@ -13,6 +13,7 @@ export interface StaffMember {
   role: string;
   status: 'active' | 'suspended';
   currentPassword?: string;
+  previousPassword?: string;
   passwordGeneratedAt?: string;
   addedAt: string;
   lastNotifiedAt?: string;
@@ -360,6 +361,9 @@ export async function rotateStaffPassword(
   }
 
   const newPass = (customPassword || generateStaffWeeklyPasscode(staff.name || staff.email)).trim();
+  if (staff.currentPassword && staff.currentPassword !== newPass) {
+    staff.previousPassword = staff.currentPassword;
+  }
   staff.currentPassword = newPass;
   staff.passwordGeneratedAt = new Date().toISOString();
 
@@ -379,9 +383,12 @@ export async function rotateWeeklyPassword(customPassword?: string): Promise<Wee
   const newPassword = (customPassword || generateWeeklyPasscode()).trim();
   const newWeekLabel = generateWeekLabel(now);
 
-  // Generate a fresh unique password for each active staff member
+  // Generate a fresh unique password for each active staff member (retaining last week's password as previousPassword)
   for (const staff of data.staff) {
     if (staff.status === 'active') {
+      if (staff.currentPassword) {
+        staff.previousPassword = staff.currentPassword;
+      }
       staff.currentPassword = generateStaffWeeklyPasscode(staff.name || staff.email);
       staff.passwordGeneratedAt = now.toISOString();
     }
@@ -444,15 +451,21 @@ export async function validateStaffLogin(
   }
 
   // 4. Verify Password:
-  // Must match the doctor's own unique weekly password, the shared active weekly password, or master admin key
+  // Accepts the doctor's current or previous week's password, the shared current or previous weekly password, or master admin key
   const cleanPassword = password.trim();
   const staffSpecificPassword = staff.currentPassword?.trim();
+  const staffPreviousPassword = staff.previousPassword?.trim();
   const activeGeneralPassword = data.weeklyAccess.currentPassword?.trim();
+  const previousGeneralPassword = data.weeklyAccess.history?.[0]?.password?.trim();
   const masterPassword = (process.env.CLINIC_PASSWORD || 'ClinicLivingPlus2026!').trim();
   const adminSecret = (process.env.ADMIN_SECRET || 'ClinicLivingAdmin2026!').trim();
 
-  const isStaffSpecificMatch = staffSpecificPassword && cleanPassword === staffSpecificPassword;
-  const isGeneralWeeklyMatch = activeGeneralPassword && cleanPassword === activeGeneralPassword;
+  const isStaffSpecificMatch =
+    (staffSpecificPassword && cleanPassword === staffSpecificPassword) ||
+    (staffPreviousPassword && cleanPassword === staffPreviousPassword);
+  const isGeneralWeeklyMatch =
+    (activeGeneralPassword && cleanPassword === activeGeneralPassword) ||
+    (previousGeneralPassword && cleanPassword === previousGeneralPassword);
   const isMasterMatch = cleanPassword === masterPassword || cleanPassword === adminSecret;
 
   if (!isStaffSpecificMatch && !isGeneralWeeklyMatch && !isMasterMatch) {
