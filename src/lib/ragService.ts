@@ -258,6 +258,14 @@ export function searchInternalKnowledge(
     const cStorage = (typeof c.storage === 'string' ? c.storage : `${c.storage?.beforeReconstitution || ''} ${c.storage?.afterReconstitution || ''}`).toLowerCase();
     const cSafety = (c.safetyWarnings || c.contraindications || '').toLowerCase();
     const cResearch = (Array.isArray(c.researchContexts) ? c.researchContexts.join(' ') : '').toLowerCase();
+    const cProfileText = [
+      c.researchProfileSummary || '',
+      c.evidenceNote || '',
+      ...(Array.isArray(c.researchSections) ? c.researchSections.map((s: any) => `${s.heading}: ${s.body}`) : []),
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const cProfileLower = cProfileText.toLowerCase();
 
     if (cName === cleanQuery) score += 100;
     else if (cleanQuery.length > 2 && cName.includes(cleanQuery)) score += 60;
@@ -271,6 +279,7 @@ export function searchInternalKnowledge(
       else if (cDose.includes(token)) score += 10;
       else if (cMech.includes(token)) score += 8;
       else if (cBody.includes(token)) score += 6;
+      else if (cProfileLower.includes(token)) score += 6;
       else if (cRecon.includes(token)) score += 5;
       else if (cResearch.includes(token)) score += 4;
       else if (cOverview.includes(token)) score += 3;
@@ -286,6 +295,7 @@ export function searchInternalKnowledge(
         `Compound: ${c.name} [Category: ${c.category}]`,
         c.fullName ? `Full Name: ${c.fullName}` : '',
         c.overview ? `Overview: ${c.overview}` : '',
+        cProfileText ? `Updated Research Profile (${c.updatedAt || 'Evidence Summary'}):\n${cProfileText}` : '',
         cMech ? `Mechanism of Action: ${c.mechanismOfAction || c.mechanism}` : '',
         cDose ? `Dosage & Titration: ${c.dosageRanges || c.dosing}` : '',
         cBody ? `Clinical Masterclass Monograph Body:\n${c.body.slice(0, 2200)}` : '',

@@ -28,7 +28,70 @@ export const corePeptides: Compound[] = [
       "afterReconstitution": "General peptide guidance: refrigerate at 2–8°C. Specific guidance only published for peptides with an official PepPal protocol."
     },
     "halfLife": "Not published here — PepPal only publishes detailed pharmacokinetic guidance for peptides covered by an official protocol PDF.",
-    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols."
+    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols.",
+    "researchProfileSummary": "BPC-157 is a synthetic 15-amino-acid peptide studied in preclinical research. Published animal pharmacokinetics do not establish its efficacy, safety or dose in people.",
+    "evidenceNote": "Animal pharmacokinetics; human dosing not established by this evidence",
+    "updatedAt": "November 26, 2026",
+    "reconstitutionMathNote": "Concentration is the amount of compound divided by the final solution volume. For a purely mathematical example, 10 mg in a final volume of 2 mL is 5 mg/mL. This does not establish how much water a real vial needs, a suitable dose, sterility or stability. Prescription products have their own formulation-specific instructions.",
+    "researchSections": [
+      {
+        "heading": "What is BPC-157?",
+        "body": "BPC-157 is a synthetic pentadecapeptide investigated as a potential wound-research compound. A 2022 study examined its distribution, metabolism and elimination in rats and beagle dogs. Those findings describe laboratory animals, not a validated treatment for human tendon, gut or joint conditions.",
+        "sources": [
+          {
+            "title": "Pharmacokinetics, distribution, metabolism, and excretion of BPC157 in rats and dogs",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/"
+          }
+        ]
+      },
+      {
+        "heading": "What is its half-life?",
+        "body": "The parent BPC-157 peptide had an elimination half-life of less than 30 minutes after intravenous and intramuscular administration in rats and beagle dogs in the cited study. This is not a measured human half-life, and the duration of a biological effect is not necessarily the same as plasma half-life.",
+        "sources": [
+          {
+            "title": "Pharmacokinetics, distribution, metabolism, and excretion of BPC157 in rats and dogs",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/"
+          }
+        ]
+      },
+      {
+        "heading": "What doses were studied?",
+        "body": "The beagle-dog intramuscular pharmacokinetic experiment tested 6, 30 and 150 μg/kg. These are animal study parameters, not suggested human doses. The study also examined rats, but animal dose and exposure results cannot establish a human regimen. Scaling them by body weight does not establish a safe or effective dose for a person.",
+        "sources": [
+          {
+            "title": "Pharmacokinetics, distribution, metabolism, and excretion of BPC157 in rats and dogs",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/"
+          }
+        ]
+      },
+      {
+        "heading": "What does the mechanism evidence show?",
+        "body": "The cited study documents rapid breakdown into smaller peptide fragments and amino acids, with urine and bile involved in excretion. Pharmacokinetics explains exposure and metabolism; it does not by itself prove a tissue-repair mechanism or clinical benefit in humans.",
+        "sources": [
+          {
+            "title": "Pharmacokinetics, distribution, metabolism, and excretion of BPC157 in rats and dogs",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/"
+          }
+        ]
+      },
+      {
+        "heading": "Does this establish a mixing or storage protocol?",
+        "body": "No validated human reconstitution or shelf-life instruction follows from this animal study. The experimental formulation is not interchangeable with a supplier's vial. Concentration math can describe a laboratory solution, but cannot establish sterility, stability, suitability for injection or a personal regimen.",
+        "sources": [
+          {
+            "title": "Pharmacokinetics, distribution, metabolism, and excretion of BPC157 in rats and dogs",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/"
+          }
+        ]
+      }
+    ],
+    "researchReferences": [
+      {
+        "title": "Pharmacokinetics, distribution, metabolism, and excretion of BPC157 in rats and dogs",
+        "citation": "He et al. · Frontiers in Pharmacology · 2022 · DOI: 10.3389/fphar.2022.1026182",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36588717/"
+      }
+    ]
   },
   {
     "id": "tb-500",
@@ -56,7 +119,87 @@ export const corePeptides: Compound[] = [
       "afterReconstitution": "General peptide guidance: refrigerate at 2–8°C. Specific guidance only published for peptides with an official PepPal protocol."
     },
     "halfLife": "Not published here — PepPal only publishes detailed pharmacokinetic guidance for peptides covered by an official protocol PDF.",
-    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols."
+    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols.",
+    "researchProfileSummary": "TB-500 was identified in an equine analytical study as N-acetylated LKKTETQ, a short region of thymosin beta4. Human studies of full-length thymosin beta4 must not be presented as trials of that fragment.",
+    "evidenceNote": "TB-500 fragment and full-length thymosin beta4 are different research materials",
+    "updatedAt": "November 26, 2026",
+    "reconstitutionMathNote": "Concentration is the amount of compound divided by the final solution volume. For a purely mathematical example, 10 mg in a final volume of 2 mL is 5 mg/mL. This does not establish how much water a real vial needs, a suitable dose, sterility or stability. Prescription products have their own formulation-specific instructions.",
+    "researchSections": [
+      {
+        "heading": "What is TB-500?",
+        "body": "The veterinary preparation analyzed by Ho and colleagues contained N-acetylated LKKTETQ, a seven-amino-acid segment of thymosin beta4. That fragment is not the full-length protein used in some human clinical trials. The name on a commercial vial does not establish that its composition matches either research material.",
+        "sources": [
+          {
+            "title": "Doping control analysis of TB-500 in equine urine and plasma",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/23084823/"
+          }
+        ]
+      },
+      {
+        "heading": "What does the mechanism evidence show?",
+        "body": "LKKTETQ lies within thymosin beta4's actin-binding region, associated with cell migration and wound-healing biology. The cited TB-500 paper developed methods to detect the fragment and its metabolites in horses; it was not a controlled human trial showing injury recovery.",
+        "sources": [
+          {
+            "title": "Doping control analysis of TB-500 in equine urine and plasma",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/23084823/"
+          }
+        ]
+      },
+      {
+        "heading": "What doses were studied in people?",
+        "body": "A human safety study administered full-length thymosin beta4 intravenously at 42, 140, 420 or 1260 mg, followed by daily administration for 14 days after safety review. Those doses belong to a different compound and route. They do not validate a subcutaneous TB-500 dose, schedule or cycle.",
+        "sources": [
+          {
+            "title": "Intravenous thymosin beta4 in healthy volunteers: single and multiple dose study",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/20536472/"
+          },
+          {
+            "title": "Doping control analysis of TB-500 in equine urine and plasma",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/23084823/"
+          }
+        ]
+      },
+      {
+        "heading": "What is its half-life?",
+        "body": "The cited human thymosin beta4 study reported dose-dependent pharmacokinetics, but it does not establish a human half-life for the TB-500 fragment. Equine detection windows are also not human plasma half-life. A single universal TB-500 half-life cannot be inferred from these sources.",
+        "sources": [
+          {
+            "title": "Intravenous thymosin beta4 in healthy volunteers: single and multiple dose study",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/20536472/"
+          },
+          {
+            "title": "Doping control analysis of TB-500 in equine urine and plasma",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/23084823/"
+          }
+        ]
+      },
+      {
+        "heading": "Does this establish a mixing or storage protocol?",
+        "body": "Neither cited study validates a general consumer TB-500 vial, mixing recipe or shelf life. Research formulations, full-length protein and short fragments cannot be treated as interchangeable. Laboratory concentration calculations are distinct from evidence of sterility or safe administration.",
+        "sources": [
+          {
+            "title": "Intravenous thymosin beta4 in healthy volunteers: single and multiple dose study",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/20536472/"
+          },
+          {
+            "title": "Doping control analysis of TB-500 in equine urine and plasma",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/23084823/"
+          }
+        ]
+      }
+    ],
+    "researchReferences": [
+      {
+        "title": "Doping control analysis of TB-500 in equine urine and plasma",
+        "citation": "Ho et al. · Journal of Chromatography A · 2012 · Equine analytical study",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23084823/"
+      },
+      {
+        "title": "Intravenous thymosin beta4 in healthy volunteers: single and multiple dose study",
+        "citation": "Ruff et al. · Annals of the New York Academy of Sciences · 2010 · Full-length thymosin beta4, not the TB-500 fragment",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20536472/"
+      }
+    ]
   },
   {
     "id": "cjc-1295",
@@ -388,7 +531,75 @@ export const corePeptides: Compound[] = [
       "afterReconstitution": "Refrigerate at 2–8°C. Use within 28 days."
     },
     "halfLife": "Approximately 6 days (once weekly dosing)",
-    "stability": "Generally stable when refrigerated. Slower titration typically means better long-term tolerability."
+    "stability": "Generally stable when refrigerated. Slower titration typically means better long-term tolerability.",
+    "researchProfileSummary": "Retatrutide (GLP-3RT, LY3437943) activates GIP, GLP-1 and glucagon receptors. Its 2023 phase 2 obesity trial studied once-weekly administration over 48 weeks.",
+    "evidenceNote": "Human randomized trials; study parameters, not personal dosing guidance",
+    "updatedAt": "November 26, 2026",
+    "reconstitutionMathNote": "Concentration is the amount of compound divided by the final solution volume. For a purely mathematical example, 10 mg in a final volume of 2 mL is 5 mg/mL. This does not establish how much water a real vial needs, a suitable dose, sterility or stability. Prescription products have their own formulation-specific instructions.",
+    "researchSections": [
+      {
+        "heading": "What is Retatrutide?",
+        "body": "Retatrutide is a single peptide agonist of GIP, GLP-1 and glucagon receptors. In the cited phase 2 trial, 338 adults with obesity or overweight plus a weight-related condition received the study drug or placebo. Research findings should be read with the trial's eligibility criteria and safety monitoring.",
+        "sources": [
+          {
+            "title": "Triple–Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2301972"
+          }
+        ]
+      },
+      {
+        "heading": "What doses and duration were studied?",
+        "body": "The 2023 obesity trial studied 1, 4, 8 or 12 mg once weekly by subcutaneous injection for 48 weeks. Higher-dose groups used protocol-specific starting doses and escalation. These are historical clinical-trial parameters, not a self-directed titration plan or an approved personal regimen.",
+        "sources": [
+          {
+            "title": "Triple–Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2301972"
+          }
+        ]
+      },
+      {
+        "heading": "What is its half-life?",
+        "body": "The phase 1b study in people with type 2 diabetes reported a half-life of approximately 6 days. That pharmacokinetic observation supports the once-weekly schedule studied in trials; it does not establish how an individual should dose, combine compounds or manage missed administrations.",
+        "sources": [
+          {
+            "title": "LY3437943 in people with type 2 diabetes: a phase 1b trial",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/36354040/"
+          }
+        ]
+      },
+      {
+        "heading": "What did the obesity trial find?",
+        "body": "At 48 weeks, the 12 mg group had a least-squares mean body-weight reduction of 24.2%, versus 2.1% with placebo in the cited phase 2 trial. Gastrointestinal adverse events were common and dose-related, and heart-rate increases were observed. Results are group averages, not guaranteed outcomes or a head-to-head comparison with other drugs.",
+        "sources": [
+          {
+            "title": "Triple–Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2301972"
+          }
+        ]
+      },
+      {
+        "heading": "Can trial results establish vial mixing and storage?",
+        "body": "The trial does not validate arbitrary supplier vials or a general reconstitution recipe. Clinical-study formulations have controlled manufacturing and handling. Trial dose amounts cannot establish the identity, sterility or stability of an unrelated product; concentration math alone does not make it equivalent.",
+        "sources": [
+          {
+            "title": "Triple–Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2301972"
+          }
+        ]
+      }
+    ],
+    "researchReferences": [
+      {
+        "title": "Triple–Hormone-Receptor Agonist Retatrutide for Obesity — A Phase 2 Trial",
+        "citation": "Jastreboff et al. · New England Journal of Medicine · 2023 · DOI: 10.1056/NEJMoa2301972",
+        "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2301972"
+      },
+      {
+        "title": "LY3437943 in people with type 2 diabetes: a phase 1b trial",
+        "citation": "Urva et al. · The Lancet · 2022 · Human pharmacokinetics",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/36354040/"
+      }
+    ]
   },
   {
     "id": "nad-plus",
@@ -512,7 +723,79 @@ export const corePeptides: Compound[] = [
       "afterReconstitution": "General peptide guidance: refrigerate at 2–8°C. Specific guidance only published for peptides with an official PepPal protocol."
     },
     "halfLife": "Not published here — PepPal only publishes detailed pharmacokinetic guidance for peptides covered by an official protocol PDF.",
-    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols."
+    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols.",
+    "researchProfileSummary": "Tirzepatide activates GIP and GLP-1 receptors. SURMOUNT-1 studied once-weekly subcutaneous administration for 72 weeks in adults with obesity or overweight without diabetes.",
+    "evidenceNote": "Human phase 3 trial and prescription-product labeling",
+    "updatedAt": "November 26, 2026",
+    "reconstitutionMathNote": "Concentration is the amount of compound divided by the final solution volume. For a purely mathematical example, 10 mg in a final volume of 2 mL is 5 mg/mL. This does not establish how much water a real vial needs, a suitable dose, sterility or stability. Prescription products have their own formulation-specific instructions.",
+    "researchSections": [
+      {
+        "heading": "What is Tirzepatide?",
+        "body": "Tirzepatide is a GIP and GLP-1 receptor agonist. SURMOUNT-1 enrolled 2,539 adults with obesity or overweight and at least one weight-related complication, excluding diabetes. Its findings concern the controlled clinical formulation and study population, not an unverified research vial.",
+        "sources": [
+          {
+            "title": "Tirzepatide Once Weekly for the Treatment of Obesity",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2206038"
+          },
+          {
+            "title": "Zepbound (tirzepatide) prescribing information",
+            "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b"
+          }
+        ]
+      },
+      {
+        "heading": "What doses and duration were studied?",
+        "body": "SURMOUNT-1 assigned participants to 5, 10 or 15 mg once weekly, or placebo, for 72 weeks, including a 20-week escalation period. These describe trial maintenance arms, not starting doses or a personal schedule. Treatment decisions require the current product label and a qualified clinician.",
+        "sources": [
+          {
+            "title": "Tirzepatide Once Weekly for the Treatment of Obesity",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2206038"
+          }
+        ]
+      },
+      {
+        "heading": "What is its half-life?",
+        "body": "The Zepbound prescribing information reports a tirzepatide half-life of approximately 5 days. This describes the labeled formulation's pharmacokinetics; it does not justify dosing more often, combining incretin medicines or transferring instructions to an unverified compound.",
+        "sources": [
+          {
+            "title": "Zepbound (tirzepatide) prescribing information",
+            "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b"
+          }
+        ]
+      },
+      {
+        "heading": "What did SURMOUNT-1 find?",
+        "body": "Mean weight change at week 72 was −15.0%, −19.5% and −20.9% in the 5, 10 and 15 mg groups, compared with −3.1% with placebo using the treatment-regimen estimand. Gastrointestinal adverse events were the most common. These group results are not guaranteed individual outcomes.",
+        "sources": [
+          {
+            "title": "Tirzepatide Once Weekly for the Treatment of Obesity",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2206038"
+          }
+        ]
+      },
+      {
+        "heading": "Is reconstitution needed, and how is it stored?",
+        "body": "Zepbound is supplied as a solution, not a powder requiring home reconstitution. Its single-dose pens and vials are labeled for refrigeration at 2–8°C and must not be frozen. Room-temperature limits differ by presentation; consult that product's instructions. Do not transfer these storage limits to a supplier's powder or a differently formulated product.",
+        "sources": [
+          {
+            "title": "Zepbound (tirzepatide) prescribing information",
+            "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b"
+          }
+        ]
+      }
+    ],
+    "researchReferences": [
+      {
+        "title": "Tirzepatide Once Weekly for the Treatment of Obesity",
+        "citation": "Jastreboff et al. · New England Journal of Medicine · 2022 · SURMOUNT-1 · DOI: 10.1056/NEJMoa2206038",
+        "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2206038"
+      },
+      {
+        "title": "Zepbound (tirzepatide) prescribing information",
+        "citation": "DailyMed · Prescription product labeling · Formulation-specific pharmacokinetics and storage",
+        "url": "https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=487cd7e7-434c-4925-99fa-aa80b1cc776b"
+      }
+    ]
   },
   {
     "id": "semaglutide",
@@ -543,7 +826,79 @@ export const corePeptides: Compound[] = [
       "afterReconstitution": "General peptide guidance: refrigerate at 2–8°C. Specific guidance only published for peptides with an official PepPal protocol."
     },
     "halfLife": "Not published here — PepPal only publishes detailed pharmacokinetic guidance for peptides covered by an official protocol PDF.",
-    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols."
+    "stability": "PepPal does not publish a stability/cycling protocol for this peptide. See /protocols for vetted protocols.",
+    "researchProfileSummary": "Semaglutide is a GLP-1 receptor agonist. STEP 1 studied the 2.4 mg once-weekly subcutaneous formulation over 68 weeks in adults with overweight or obesity without diabetes.",
+    "evidenceNote": "Human phase 3 trial and injection-product labeling",
+    "updatedAt": "November 26, 2026",
+    "reconstitutionMathNote": "Concentration is the amount of compound divided by the final solution volume. For a purely mathematical example, 10 mg in a final volume of 2 mL is 5 mg/mL. This does not establish how much water a real vial needs, a suitable dose, sterility or stability. Prescription products have their own formulation-specific instructions.",
+    "researchSections": [
+      {
+        "heading": "What is Semaglutide?",
+        "body": "Semaglutide is a GLP-1 receptor agonist used in specific prescription formulations. STEP 1 investigated once-weekly subcutaneous semaglutide alongside lifestyle intervention in 1,961 adults without diabetes. Oral products, different injection products and supplier powders cannot be assumed to share the same instructions.",
+        "sources": [
+          {
+            "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2032183"
+          },
+          {
+            "title": "Wegovy (semaglutide) injection prescribing information",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f5e548d0-cc79-4c34-a3f5-e20a5b8b6564"
+          }
+        ]
+      },
+      {
+        "heading": "What dose and duration were studied?",
+        "body": "STEP 1 studied a target dose of 2.4 mg once weekly by subcutaneous injection over 68 weeks, with dose escalation and lifestyle intervention. This is a trial target, not an initial dose or a personal recommendation. Prescription use follows the relevant formulation's current label and clinical assessment.",
+        "sources": [
+          {
+            "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2032183"
+          }
+        ]
+      },
+      {
+        "heading": "What is its half-life?",
+        "body": "The Wegovy injection prescribing information reports an elimination half-life of approximately 1 week. Long exposure helps explain weekly study schedules and prolonged washout. It does not mean different semaglutide products, compounded preparations or raw powders are interchangeable.",
+        "sources": [
+          {
+            "title": "Wegovy (semaglutide) injection prescribing information",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f5e548d0-cc79-4c34-a3f5-e20a5b8b6564"
+          }
+        ]
+      },
+      {
+        "heading": "What did STEP 1 find?",
+        "body": "At week 68, mean body-weight change was −14.9% with semaglutide and −2.4% with placebo under the trial's primary estimand. Nausea and diarrhea were common, and gastrointestinal events led some participants to discontinue. These are study averages, not a prediction for an individual.",
+        "sources": [
+          {
+            "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+            "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2032183"
+          }
+        ]
+      },
+      {
+        "heading": "Is reconstitution needed, and how is it stored?",
+        "body": "The cited Wegovy injection label describes prefilled single-dose pens containing a solution, not a powder to mix. It specifies refrigerated storage at 2–8°C, protection from light and no freezing; follow the presentation's full handling instructions. These product-specific limits do not validate a general peptide-vial shelf life.",
+        "sources": [
+          {
+            "title": "Wegovy (semaglutide) injection prescribing information",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f5e548d0-cc79-4c34-a3f5-e20a5b8b6564"
+          }
+        ]
+      }
+    ],
+    "researchReferences": [
+      {
+        "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity",
+        "citation": "Wilding et al. · New England Journal of Medicine · 2021 · STEP 1 · DOI: 10.1056/NEJMoa2032183",
+        "url": "https://www.nejm.org/doi/full/10.1056/NEJMoa2032183"
+      },
+      {
+        "title": "Wegovy (semaglutide) injection prescribing information",
+        "citation": "DailyMed · Injection product labeling · Formulation-specific pharmacokinetics and storage",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f5e548d0-cc79-4c34-a3f5-e20a5b8b6564"
+      }
+    ]
   },
   {
     "id": "klow-blend",

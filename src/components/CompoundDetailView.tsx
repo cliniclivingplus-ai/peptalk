@@ -325,6 +325,24 @@ export default function CompoundDetailView({
               </p>
             )}
 
+            {compound.researchProfileSummary && (
+              <p style={{ fontSize: '0.96rem', color: '#1F2937', lineHeight: 1.65, marginTop: '0.85rem', maxWidth: '68ch' }}>
+                {compound.researchProfileSummary}
+              </p>
+            )}
+
+            {compound.evidenceNote && (
+              <p style={{ fontSize: '0.82rem', color: '#475569', fontWeight: 600, marginTop: '0.45rem' }}>
+                {compound.evidenceNote}
+              </p>
+            )}
+
+            {compound.updatedAt && (
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
+                Content updated {compound.updatedAt}
+              </p>
+            )}
+
             {compound.source && (
               <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.45rem' }}>
                 Source: <code>{compound.source}</code>
@@ -364,7 +382,7 @@ export default function CompoundDetailView({
         </div>
 
         {/* Quick Specs Bar */}
-        {(formsAvailable || halfLifeVal || primaryRoute) && (
+        {(formsAvailable || (halfLifeVal && !(compound.researchSections?.length && /^not published here/i.test(halfLifeVal))) || primaryRoute) && (
           <div 
             style={{ 
               marginTop: '1.4rem', 
@@ -395,7 +413,7 @@ export default function CompoundDetailView({
                 </p>
               </div>
             )}
-            {halfLifeVal && (
+            {halfLifeVal && !(compound.researchSections?.length && /^not published here/i.test(halfLifeVal)) && (
               <div>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
                   Half-Life / Kinetics
@@ -448,6 +466,122 @@ export default function CompoundDetailView({
           <strong>PepTalk Clinical Research Assistant:</strong> All information is provided for educational and biomedical research reference only and does not constitute medical advice or clinical prescribing instructions. Peptides discussed are not approved for human consumption unless prescribed by a licensed medical professional.
         </p>
       </div>
+
+      {/* ========================================================================= */}
+      {/* UPDATED EVIDENCE-CITED RESEARCH PROFILE (from PepPal Research Profiles)   */}
+      {/* ========================================================================= */}
+      {compound.researchSections && compound.researchSections.length > 0 && (
+        <div className="compound-item-card" style={{ padding: '1.85rem', marginBottom: '1.5rem', cursor: 'default' }}>
+          <p style={{ fontSize: '0.86rem', color: '#475569', lineHeight: 1.6, marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: '1px solid var(--border)' }}>
+            Published study amounts are research context only, not medical advice or a dosing recommendation. Animal and human evidence are labeled separately.
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            {compound.researchSections.map((sec, idx) => (
+              <section
+                key={idx}
+                style={{
+                  paddingBottom: idx < compound.researchSections!.length - 1 ? '1.5rem' : 0,
+                  borderBottom: idx < compound.researchSections!.length - 1 ? '1px solid var(--border)' : 'none',
+                }}
+              >
+                <h2 style={{ fontSize: '1.18rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.55rem', lineHeight: 1.35 }}>
+                  {sec.heading}
+                </h2>
+                <p style={{ fontSize: '0.95rem', color: '#2B2D3A', lineHeight: 1.72, whiteSpace: 'pre-line', margin: 0 }}>
+                  {sec.body}
+                </p>
+                {sec.sources && sec.sources.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem 1.25rem', marginTop: '0.75rem' }}>
+                    {sec.sources.map((src, sIdx) => (
+                      <a
+                        key={sIdx}
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          color: 'var(--primary)',
+                          textDecoration: 'underline',
+                          textUnderlineOffset: '3px',
+                        }}
+                      >
+                        <span>{src.title}</span>
+                        <ExternalLink size={12} style={{ flexShrink: 0 }} />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
+
+          {compound.reconstitutionMathNote && (
+            <div style={{ marginTop: '1.5rem', padding: '1.15rem 1.3rem', borderRadius: '12px', background: '#F8F9FD', border: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.4rem' }}>
+                Reconstitution math is not a protocol
+              </h3>
+              <p style={{ fontSize: '0.88rem', color: '#475569', lineHeight: 1.65, margin: '0 0 0.85rem 0' }}>
+                {compound.reconstitutionMathNote}
+              </p>
+              <button
+                type="button"
+                onClick={() => onOpenCalculator(compound.name)}
+                className="btn btn-outline"
+                style={{ fontSize: '0.82rem', padding: '0.42rem 0.9rem' }}
+              >
+                <Droplet size={14} style={{ color: 'var(--primary)' }} />
+                <span>Open the research calculator</span>
+              </button>
+            </div>
+          )}
+
+          {compound.researchReferences && compound.researchReferences.length > 0 && (
+            <div style={{ marginTop: '1.5rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border)' }}>
+              <h3 style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--text-main)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <BookOpen size={15} style={{ color: 'var(--primary)' }} />
+                <span>References</span>
+              </h3>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                {compound.researchReferences.map((ref, rIdx) => (
+                  <div key={rIdx} style={{ fontSize: '0.86rem', lineHeight: 1.55 }}>
+                    {ref.url ? (
+                      <a
+                        href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.35rem',
+                          fontWeight: 700,
+                          color: 'var(--primary)',
+                          textDecoration: 'underline',
+                          textUnderlineOffset: '3px',
+                        }}
+                      >
+                        <span>{ref.title}</span>
+                        <ExternalLink size={12} style={{ flexShrink: 0 }} />
+                      </a>
+                    ) : (
+                      <strong style={{ color: 'var(--text-main)' }}>{ref.title}</strong>
+                    )}
+                    {ref.citation && (
+                      <div style={{ fontSize: '0.8rem', color: '#64748B', marginTop: '0.15rem' }}>
+                        {ref.citation}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* SECTION 1: WHAT IT IS & OVERVIEW */}

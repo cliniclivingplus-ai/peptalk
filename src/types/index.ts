@@ -62,6 +62,23 @@ export interface StorageGuidelines {
   [key: string]: any;
 }
 
+export interface ResearchProfileSource {
+  title: string;
+  url: string;
+}
+
+export interface ResearchProfileSection {
+  heading: string;
+  body: string;
+  sources?: ResearchProfileSource[];
+}
+
+export interface ResearchProfileReference {
+  title: string;
+  citation?: string;
+  url?: string;
+}
+
 export interface Compound {
   id?: string;
   name: string;
@@ -71,6 +88,12 @@ export interface Compound {
   category: string;
   tagline?: string;
   overview?: string;
+  researchProfileSummary?: string;
+  evidenceNote?: string;
+  updatedAt?: string;
+  reconstitutionMathNote?: string;
+  researchSections?: ResearchProfileSection[];
+  researchReferences?: ResearchProfileReference[];
   body?: string;
   mechanism?: string;
   mechanismOfAction?: string;
