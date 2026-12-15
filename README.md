@@ -27,6 +27,10 @@ A modern, high-precision clinical peptide intelligence web application built wit
 
 ## 🚀 Getting Started
 
+### LP Clinical Hub server integration
+
+The Hub can call PepTalk's existing `/api/chat` route from its server to generate Section 3 with PepTalk's own RAG search and generation prompt. Configure `CLP_PEPTALK_SERVICE_SECRET` as a random secret with at least 32 bytes in both the PepTalk and LP Clinical Hub server environments. Keep it server-only: do not prefix it with `NEXT_PUBLIC_`, commit the secret, or send it from browser code. PepTalk accepts the integration header only when this environment variable is configured; the Hub supplies the authenticated doctor's ClinicLivingPlus email for audit attribution. Service-generated activity logs record a fixed event label rather than patient text.
+
 ### Installation
 ```bash
 npm install

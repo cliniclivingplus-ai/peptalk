@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'crypto';
 import { searchInternalKnowledge, searchSupplementVault, RAGDocument } from '@/lib/ragService';
 import { verifySessionToken, isValidClinicEmail, SESSION_COOKIE_NAME } from '@/lib/auth';
 import { isActiveDeviceSession } from '@/lib/sessionStore';
@@ -6,6 +7,19 @@ import { logActivity } from '@/lib/activityStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
+
+function isAuthorizedClinicalHubRequest(req: NextRequest): boolean {
+  const expected = (process.env.CLP_PEPTALK_SERVICE_SECRET || '').trim();
+  const provided = (req.headers.get('x-clp-peptalk-service-secret') || '').trim();
+  if (!expected || !provided) return false;
+
+  const expectedBytes = Buffer.from(expected, 'utf8');
+  const providedBytes = Buffer.from(provided, 'utf8');
+  return expectedBytes.length >= 32 &&
+    expectedBytes.length === providedBytes.length &&
+    timingSafeEqual(expectedBytes, providedBytes);
+}
 
 export async function GET() {
   const serverKey =
@@ -24,45 +38,64 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    // 0. Verify active ClinicLivingPlus session
-    const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value;
-    const session = verifySessionToken(sessionCookie);
+    const serviceRequest = isAuthorizedClinicalHubRequest(req);
+    let actorEmail = '';
 
-    if (!session || !isValidClinicEmail(session.email)) {
-      return NextResponse.json(
-        {
-          error: 'UNAUTHORIZED',
-          expired: true,
-          message: 'Your login session has expired. Please sign back in with your @cliniclivingplus.com email to continue.',
-        },
-        { status: 401 }
-      );
-    }
+    if (serviceRequest) {
+      // The Hub calls this route server-to-server. Its long-lived secret never reaches a browser.
+    } else {
+      // Browser requests still require a valid active ClinicLivingPlus session.
+      const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+      const session = verifySessionToken(sessionCookie);
 
-    const stillActive = await isActiveDeviceSession(session.email, session.sessionId);
-    if (!stillActive) {
-      const kickedRes = NextResponse.json(
-        {
-          error: 'UNAUTHORIZED',
-          kicked: true,
-          message: 'You were signed out because your account was logged in on another device (One ID · One Device policy).',
-        },
-        { status: 401 }
-      );
-      kickedRes.cookies.set({
-        name: SESSION_COOKIE_NAME,
-        value: '',
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 0,
-      });
-      return kickedRes;
+      if (!session || !isValidClinicEmail(session.email)) {
+        return NextResponse.json(
+          {
+            error: 'UNAUTHORIZED',
+            expired: true,
+            message: 'Your login session has expired. Please sign back in with your @cliniclivingplus.com email to continue.',
+          },
+          { status: 401 }
+        );
+      }
+
+      const stillActive = await isActiveDeviceSession(session.email, session.sessionId);
+      if (!stillActive) {
+        const kickedRes = NextResponse.json(
+          {
+            error: 'UNAUTHORIZED',
+            kicked: true,
+            message: 'You were signed out because your account was logged in on another device (One ID · One Device policy).',
+          },
+          { status: 401 }
+        );
+        kickedRes.cookies.set({
+          name: SESSION_COOKIE_NAME,
+          value: '',
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 0,
+        });
+        return kickedRes;
+      }
+      actorEmail = session.email;
     }
 
     const body = await req.json();
     const { message, history = [], apiKey: clientApiKey } = body;
+
+    if (serviceRequest) {
+      const requestedDoctorEmail = String(body?.doctorEmail || '').trim().toLowerCase();
+      if (!isValidClinicEmail(requestedDoctorEmail)) {
+        return NextResponse.json(
+          { error: 'INVALID_DOCTOR', message: 'A valid ClinicLivingPlus doctor email is required for service requests.' },
+          { status: 400 }
+        );
+      }
+      actorEmail = requestedDoctorEmail;
+    }
 
     if (!message || typeof message !== 'string' || !message.trim()) {
       return NextResponse.json({ error: 'INVALID_INPUT', message: 'Message is required.' }, { status: 400 });
@@ -70,9 +103,9 @@ export async function POST(req: NextRequest) {
 
     // Non-blocking God View telemetry log
     logActivity({
-      email: session.email,
+      email: actorEmail,
       action: 'ai_chat',
-      detail: message.trim().slice(0, 200),
+      detail: serviceRequest ? 'clinical_hub_section_3' : message.trim().slice(0, 200),
       userAgent: req.headers.get('user-agent') || '',
     }).catch(() => {});
 
