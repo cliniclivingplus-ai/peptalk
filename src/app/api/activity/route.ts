@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifySessionToken, isValidClinicEmail, SESSION_COOKIE_NAME, ADMIN_EMAIL } from '@/lib/auth';
+import { verifySessionToken, isValidClinicEmail, isAdminEmail, SESSION_COOKIE_NAME } from '@/lib/auth';
 import { verifyAdminSecret } from '@/lib/rosterStore';
 import { isActiveDeviceSession } from '@/lib/sessionStore';
 import { logActivity, getRecentActivity, ActivityAction } from '@/lib/activityStore';
@@ -82,9 +82,9 @@ export async function GET(req: NextRequest) {
   if (!verifyAdminSecret(adminKey)) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
-  if (session && session.email.toLowerCase() !== ADMIN_EMAIL) {
+  if (session && !isAdminEmail(session.email)) {
     return NextResponse.json(
-      { ok: false, error: `God View is restricted exclusively to ${ADMIN_EMAIL}.` },
+      { ok: false, error: 'God View is restricted exclusively to clinic administrators.' },
       { status: 403 }
     );
   }

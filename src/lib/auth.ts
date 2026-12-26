@@ -2,6 +2,16 @@ import crypto from 'crypto';
 
 export const CLINIC_DOMAIN = 'cliniclivingplus.com';
 export const ADMIN_EMAIL = 'shakthi@cliniclivingplus.com';
+export const ADMIN_EMAILS = [
+  'shakthi@cliniclivingplus.com',
+  'wellness.manager@cliniclivingplus.com',
+  'marketing@cliniclivingplus.com',
+] as const;
+
+export function isAdminEmail(email: string | undefined | null): boolean {
+  const clean = String(email || '').trim().toLowerCase();
+  return (ADMIN_EMAILS as readonly string[]).includes(clean);
+}
 export const DEFAULT_CLINIC_PASSWORD = process.env.CLINIC_PASSWORD || 'ClinicLivingPlus2026!';
 export const SESSION_COOKIE_NAME = 'peptalk_auth_session';
 

@@ -416,7 +416,10 @@ export default function Sidebar({
           </div>
         )}
 
-        {onOpenAdmin && currentUser?.email?.toLowerCase() === 'shakthi@cliniclivingplus.com' && (
+        {onOpenAdmin &&
+          ['shakthi@cliniclivingplus.com', 'wellness.manager@cliniclivingplus.com', 'marketing@cliniclivingplus.com'].includes(
+            currentUser?.email?.trim().toLowerCase() || ''
+          ) && (
           <button
             onClick={onOpenAdmin}
             className="nav-link-btn"
